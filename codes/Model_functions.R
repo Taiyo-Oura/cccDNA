@@ -3,7 +3,7 @@
 
 # 1. Initial values, priors and fixed search domains
 # ------------------------------------------------------------------------
-# Prespecified starting values; parameter bounds are not recentered on fitted values.
+# Prespecified reference values for bounds; bounds are not recentered on fitted values.
 initial <- c(
   x0 = 1.829e5, y0 = 1, dx = .193, epsilon = .999, lambda = 1.115e14,
   f = .0877, alpha = 1, rho = .1, rr = 1.4e-7

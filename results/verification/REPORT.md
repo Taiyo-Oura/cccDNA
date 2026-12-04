@@ -1,4 +1,14 @@
-# Verification — v1.0.1 — 2026-12-04
+# Verification — v1.0.2 — 2026-12-04
+
+## Optional likelihood diagnostic added in v1.0.2
+
+`Rscript codes/Run_analysis.R profile` recalculates the lambda/r profile-likelihood check used in the response to the reviewer. The adopted fit, joint posterior, all experimental data, existing numerical tables and all figure files are byte-identical to v1.0.1.
+
+The complete run evaluated 50 r points and 47 lambda points. All selected nuisance-parameter optimizations returned convergence code 0. Recalculated deviances agree with the earlier diagnostic within 1e-6; an independent calculation from the exported marker-specific RSS values agrees within 1e-9. At one lambda point, a converged candidate with numerically equivalent deviance was selected instead of a nonconverged candidate; the minimum-start convergence code remains in the CSV audit.
+
+The approximate 95% likelihood-ratio cutoff is 3.8414588. Endpoint differences were 14.68834/29.69061 for r and 97.21881/12.53613 for lambda (lower/upper bounds), with threshold crossings on both sides of each numerical optimum. These are finite-grid checks conditional on the stated bounds, not proof of structural identifiability. Generated diagnostic tables are not bundled; the four CSVs are recreated by the command above. The standard archive/model/data checks were rerun after the addition.
+
+## Main analysis retained from v1.0.1
 
 Fig. 2b now uses the same pointwise posterior median trajectories as Fig. 2a. The medians are matched to each observation by condition, marker and sampling time. They are not predictions evaluated at a vector of median parameters.
 
@@ -27,6 +37,6 @@ The complete adopted posterior is preserved byte for byte. SHA-256 of `results/m
 d6cba1940dce446306eb2ef322739de1f0871639cb7146f7654a3f4c21cbfefc
 ```
 
-The package retains 96 files, with 13 flat code files and 31 result files. Auxiliary range/profile analyses and reviewer-only outputs remain outside the publication package. `runtime_environment.txt` records the verified R 4.5.1 environment. `SHA256SUMS.txt` covers every release file except itself. GitHub–Zenodo release metadata is provided by `CITATION.cff`.
+The package retains 97 files, with 14 flat code files and 31 result files. The optional profile diagnostic code is included; its generated outputs and alternative-domain analyses are not bundled. `runtime_environment.txt` records the verified R 4.5.1 environment. `SHA256SUMS.txt` covers every release file except itself. GitHub–Zenodo release metadata is provided by `CITATION.cff`.
 
-Zenodo archive: https://doi.org/10.5281/zenodo.24817783 (v1.0.1). The current main branch adds the assigned DOI to citation metadata after archiving; scientific files are identical to the tag.
+The v1.0.2 version-specific Zenodo DOI is added to the main branch after archiving.

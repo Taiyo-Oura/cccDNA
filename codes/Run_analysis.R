@@ -7,7 +7,7 @@ setwd(root)
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args) || "--help" %in% args) {
   cat("Usage: Rscript codes/Run_analysis.R STAGE [options]\n",
-    "Stages: setup, check, figures, summaries, verify, fit, mcmc, all\n",
+    "Stages: setup, check, figures, summaries, verify, fit, mcmc, profile, all\n",
     "  --results PATH     Input result directory (default: results)\n",
     "  --output PATH      New outputs (default: results/reproduced)\n",
     "  --font FAMILY      Installed font (default: Arial)\n",
@@ -18,7 +18,7 @@ if (!length(args) || "--help" %in% args) {
   quit(save = "no")
 }
 stage <- args[1]
-stopifnot(stage %in% c("setup", "check", "figures", "summaries", "verify", "fit", "mcmc", "all"))
+stopifnot(stage %in% c("setup", "check", "figures", "summaries", "verify", "fit", "mcmc", "profile", "all"))
 flags <- c("--results", "--output", "--font", "--workers", "--iterations")
 if (length(args) > 1) {
   if (length(args) %% 2 != 1 || any(!args[seq(2, length(args), by = 2)] %in% flags)) stop("Use flag/value pairs. See --help.")
@@ -176,4 +176,9 @@ if (stage %in% c("figures", "all")) {
   }
 }
 if (stage == "verify") check_reproduction(output)
+if (stage == "profile") {
+  compile_model()
+  source("codes/Profile_likelihood.R")
+  profile_likelihood_report(source_results, file.path(output, "profile_likelihood"))
+}
 message("Completed ", stage, ". New outputs: ", output)

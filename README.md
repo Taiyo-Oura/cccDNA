@@ -2,10 +2,10 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Archived analysis: **v1.0.1** · [Zenodo DOI: 10.5281/zenodo.24817783](https://doi.org/10.5281/zenodo.24817783) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.1)
+Release: **v1.0.2** · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.2). The version-specific Zenodo DOI is added after archiving.
 
 ```text
-codes/     13 code files; no subfolders
+codes/     14 code files; no subfolders
 data/      Experimental data, treatment schedules and estimation starts
 results/   Main posterior, manuscript/SI inputs and reproducibility records
 figure/    Main figures, supplementary figures and separate panels
@@ -41,6 +41,7 @@ Each figure script reads its numerical inputs, draws the panels and exports PDF,
 | `Model_equations.c` | Piecewise ODE propagation and derivative implementation |
 | `Posterior_functions.R` | Numerical reports, intervals, validation, source contributions and manuscript values |
 | `Figure_functions.R` | Shared R drawing/export functions and posterior plot-data export |
+| `Profile_likelihood.R` | Optional lambda/r likelihood profiles, with marker-specific variances profiled analytically |
 | `Check_results.R` | Archive integrity, C/R equivalence, data checks and reproduction comparisons |
 
 For one figure only:
@@ -75,13 +76,13 @@ Rscript codes/Run_analysis.R mcmc --results results/reproduced/results --workers
 Rscript codes/Run_analysis.R --help
 ```
 
-Four chains use 1,280,000 iterations each for the main domain (λ/r initial-value multipliers 10^±9). Half of each chain is warmup. `--iterations 2000 --output results/reproduced/smoke` is a software test only; it must not replace the converged analysis. Seeds and computational starts are fixed. Platform differences can affect optimization and Monte Carlo trajectories; the archived draws are the exact numerical reference. Windows uses serial execution when fork-based parallelism is unavailable; verification was performed on macOS.
+Four chains use 1,280,000 iterations each for the main domain (λ/r reference-value multipliers 10^±9). Half of each chain is warmup. `--iterations 2000 --output results/reproduced/smoke` is a software test only; it must not replace the converged analysis. Seeds and computational starts are fixed. Platform differences can affect optimization and Monte Carlo trajectories; the archived draws are the exact numerical reference. Windows uses serial execution when fork-based parallelism is unavailable; verification was performed on macOS.
 
 Dependencies are deSolve, readxl, coda, HDInterval, ragg and digest. PDF/SVG export needs Cairo-enabled R graphics. Model checks, estimation and numerical reports also need a C compiler for `R CMD SHLIB`; drawing saved tables does not. Versions are recorded in `results/verification/runtime_environment.txt`. Fonts and third-party runtimes are not redistributed.
 
 ## Useful outputs and inputs
 
-`results/` contains 31 files in three folders. All support the adopted main analysis or manuscript/SI figures; alternative-domain runs and response-only diagnostics are not part of this release.
+`results/` contains 31 files in three folders. All support the adopted main analysis or manuscript/SI figures. Optional likelihood-profile outputs are generated on request and are not bundled with these archived results.
 
 | Folder | Files | Contents |
 | --- | ---: | --- |
@@ -113,9 +114,9 @@ The 11 files in `results/main/` are:
 
 ## 日本語の実行案内
 
-`codes`はサブフォルダなしの13ファイルです。図は各FigのRファイルから個別に作成できます。共通処理、設定、解析、検証は用途別に集約しています。
+`codes`はサブフォルダなしの14ファイルです。図は各FigのRファイルから個別に作成できます。共通処理、設定、解析、検証は用途別に集約しています。
 
-初回は `Rscript codes/Run_analysis.R setup`、全図の作成は `Rscript codes/Run_analysis.R figures` です。新しい出力先は `results/reproduced/` で、収録済みの結果は上書きしません。採用した事後サンプルは変更していません。`results`は本文・SIと再現性確認に必要な31ファイルだけです。補助解析・査読回答用の表は公開用フォルダから外しています。
+初回は `Rscript codes/Run_analysis.R setup`、全図の作成は `Rscript codes/Run_analysis.R figures` です。新しい出力先は `results/reproduced/` で、収録済みの結果は上書きしません。採用した事後サンプルは変更していません。`results`は本文・SIと再現性確認に必要な31ファイルだけです。補助解析・査読回答用の表は収録せず、λ/rのprofile likelihood確認は `Rscript codes/Run_analysis.R profile` で再計算できます。採用済みの推定値・事後分布は上書きしません。
 
 ## Experimental data
 
@@ -185,9 +186,9 @@ The states remain continuous at switches. ETV multiplies both HBV DNA production
 
 ### Parameters and domains
 
-Optimization and posterior inference use the same fixed bounds. Bounds are defined from the prespecified initial values, not fitted estimates.
+Optimization and posterior inference use the same fixed bounds. Bounds are defined from prespecified reference values, not fitted estimates.
 
-| Symbol | Code name | Unit | Initial value | Main domain |
+| Symbol | Code name | Unit | Reference value | Main domain |
 | --- | --- | --- | ---: | --- |
 | C(0) | `x0` | copies/well | 1.829e5 | 182.9 to 1.829e8 |
 | D(0) | `y0` | copies/well | 1 | 0.001 to 100 |
@@ -239,14 +240,30 @@ One-year treatment extrapolations use 1,000 joint draws (base seed + 91). One ye
 
 The numerical correlation table uses Pearson correlations after log₁₀ transformation, calculated from all retained draws. Fig. S3 displays 3,000 sampled joint draws (seed 20261027), colored by r's percentile in the complete posterior. Its plotting subset does not define the numerical summaries. Overlap and weak linear correlation do not demonstrate statistical independence.
 
+### Optional likelihood-profile check
+
+```sh
+Rscript codes/Run_analysis.R profile
+# Optional separate destination
+Rscript codes/Run_analysis.R profile --output results/reproduced/profile_check
+```
+
+`codes/Profile_likelihood.R` profiles λ and r under the main analysis's normal observation model on the natural-log scale of the 86 distinct replicate means. The two marker-specific variances are maximized analytically at RSS_m/n_m; the objective, up to an additive constant, is sum_m n_m log(RSS_m/n_m). This is a likelihood diagnostic without priors, not the posterior density or the unweighted RSS objective used for the adopted point fit.
+
+For each fixed λ or r, the other eight model parameters/initial conditions are reoptimized within the unchanged main-analysis bounds. Eight starts locate the likelihood optimum; each profile point uses multiple starts, including a continuation start and a compensatory λr start. Historical RSS-profile solutions embedded in the saved object supply optional starting values only. Every reported likelihood is recalculated. The complete parameter domain is covered by a grid with additional points near the optimum. The fixed seed is 20261125.
+
+Four CSV files are written to `<output>/profile_likelihood/`: `likelihood_fit_starts.csv`, `profile_likelihood_rr.csv`, `profile_likelihood_lambda.csv` and `summary.csv`. The point tables contain nuisance estimates, marker-specific RSS values, likelihood-ratio differences and convergence codes. If a converged solution is within 1e-7 deviance units of the numerical minimum across starts, it is selected; `minimum_start_convergence` preserves the status of the absolute-minimum start.
+
+The diagnostic reports whether the profile crosses the approximate 95% chi-square cutoff (one degree of freedom; 3.84146) on either side of the numerical optimum. This is a finite-grid, numerical check conditional on the fixed bounds; it does not prove structural identifiability or domain-independent precision. Inspect optimizer status before interpreting a run. The diagnostic never overwrites the adopted RSS fit, posterior, numerical summaries or figures. It is optional and is not part of `all`.
+
 ### Result objects and reproducibility
 
 `results/main/analysis.rds` contains the adopted `fit`, `data` and `mcmc` objects. `mcmc$chains` contains four matrices on the natural parameter scale, with nine model columns and `sigma_ccc`, `sigma_dna`. `fit$par` and parameter bounds are on the natural-log scale. `fit$rss` is the natural-log RSS. Initial states for exact computational reproduction are stored separately in `data/estimation_starting_states.rds`.
 
-The posterior file is preserved byte for byte, including historical metadata that is not used by the publication workflow. Separate auxiliary-analysis files are omitted. A new `fit` run writes `results/reproduced/results/main/fit.rds`; `mcmc` uses this new fit when supplied through `--results`, or the fit inside the saved `analysis.rds` otherwise. `all` runs only the main analysis. No profile, alternative-domain MCMC, five-year threshold analysis or response-only tables are generated.
+The posterior file is preserved byte for byte, including historical metadata that is not used by the publication workflow. Separate auxiliary-analysis files are omitted. A new `fit` run writes `results/reproduced/results/main/fit.rds`; `mcmc` uses this new fit when supplied through `--results`, or the fit inside the saved `analysis.rds` otherwise. `all` runs only the main analysis. The optional `profile` stage is separate; `all` does not generate profile diagnostics, alternative-domain MCMC or five-year threshold analyses.
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.1` aligns the Fig. 2b validation predictions with the posterior median trajectories in Fig. 2a. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.2` adds the reproducible λ/r likelihood-profile diagnostic. The main data, posterior, numerical summaries and figures are unchanged from `v1.0.1`, which aligned the Fig. 2b validation predictions with the posterior median trajectories in Fig. 2a. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.
