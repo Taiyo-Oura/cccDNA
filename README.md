@@ -2,7 +2,7 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Release: **v1.0.1** · [Zenodo archive](https://doi.org/10.5281/zenodo.24816224) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.1)
+Archived analysis: **v1.0.1** · [Zenodo DOI: 10.5281/zenodo.24817783](https://doi.org/10.5281/zenodo.24817783) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.1)
 
 ```text
 codes/     13 code files; no subfolders
@@ -247,6 +247,6 @@ The posterior file is preserved byte for byte, including historical metadata tha
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.1` aligns the Fig. 2b validation predictions with the posterior median trajectories in Fig. 2a. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The version-specific DOI is recorded after the GitHub release is archived by Zenodo.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.1` aligns the Fig. 2b validation predictions with the posterior median trajectories in Fig. 2a. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.
