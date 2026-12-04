@@ -2,6 +2,8 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
+Archived analysis: **v1.0.0** · [Zenodo DOI: 10.5281/zenodo.24816225](https://doi.org/10.5281/zenodo.24816225) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.0)
+
 ```text
 codes/     13 code files; no subfolders
 data/      Experimental data, treatment schedules and estimation starts
@@ -243,6 +245,6 @@ The posterior file is preserved byte for byte, including historical metadata tha
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. The accompanying ZIP contains the same release files. Software release `v1.0.0` preserves the manuscript analysis; its citation metadata and author order are recorded in `CITATION.cff`. GitHub–Zenodo integration archives the tagged release and assigns a version-specific DOI.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.0` preserves the manuscript analysis in Zenodo. Cite its version-specific DOI linked above, and use the tagged release or Zenodo ZIP to retrieve that exact archived version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch also includes the DOI link added after the archive was created.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.

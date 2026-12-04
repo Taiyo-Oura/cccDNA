@@ -33,3 +33,5 @@ d6cba1940dce446306eb2ef322739de1f0871639cb7146f7654a3f4c21cbfefc
 `runtime_environment.txt` records the R environment. `SHA256SUMS.txt` covers all release files except itself. Run `Rscript codes/Run_analysis.R check` for integrity/model/data checks; the root README gives the full reproduction commands.
 
 Temporary builds, test chains and duplicate generated outputs are excluded. The scientific-package checks above preceded publication. Citation metadata was subsequently added for the GitHub–Zenodo release; numerical inputs and figures remain unchanged. This cleanup changes the release contents and reporting workflow, not the adopted scientific analysis or figure design.
+
+Zenodo archive: https://doi.org/10.5281/zenodo.24816225 (v1.0.0). The DOI was added to the main-branch README and citation metadata after archiving; the archived tag remains unchanged.
