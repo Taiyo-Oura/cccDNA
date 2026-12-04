@@ -37,7 +37,7 @@ draw <- function() {
       z <- select_series(credible, k, marker)
       interval_band(a, p$time, log10(p$lower), log10(p$upper), color, .12)
       interval_band(a, z$time, log10(z$lower), log10(z$upper), color, .29)
-      line_at(f, a$X(z$time), a$Y(log10(z$median)), color, 1.05)
+      line_at(f, a$X(z$time), a$Y(log10(z$mean)), color, 1.05)
       v <- select_series(observed, k, marker)
       points_at(f, a$X(v$time), a$Y(log10(v$value)), 1.55, color)
     }

@@ -2,7 +2,7 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Archived analysis: **v1.0.2** · [Zenodo DOI: 10.5281/zenodo.24819003](https://doi.org/10.5281/zenodo.24819003) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.2)
+Analysis release: **v1.0.3** · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.3) · [Zenodo version history](https://doi.org/10.5281/zenodo.24816224)
 
 ```text
 codes/     14 code files; no subfolders
@@ -97,10 +97,10 @@ The 11 files in `results/main/` are:
 | `analysis.rds` | Adopted joint posterior, RSS fit and analysis data; source for all posterior summaries |
 | `Table1_parameter_summary.csv` | Table 1 and initial-value summaries for the figures |
 | `mcmc_diagnostics.csv` | Convergence checks of the saved main posterior |
-| `trajectory_credible_95.csv` | Figs. 1/2/S2: median trajectories and credible intervals |
+| `trajectory_credible_95.csv` | Figs. 1/2/S2: mean trajectories and credible intervals (medians also retained) |
 | `trajectory_predictive_95.csv` | Fig. S2: posterior predictive intervals |
-| `observed_vs_predicted.csv` | Figs. 1/2/S2: plotted observations, pointwise posterior median predictions and observation-use flags |
-| `fit_validation_metrics.csv` | Fig. 2: agreement with posterior median trajectories and predictive-interval coverage |
+| `observed_vs_predicted.csv` | Figs. 1/2/S2: plotted observations, pointwise posterior mean predictions and observation-use flags |
+| `fit_validation_metrics.csv` | Fig. 2: agreement with posterior mean trajectories and predictive-interval coverage |
 | `Fig3_source_flux_and_fraction.csv` | Fig. 3: production fluxes and contribution summaries |
 | `ETV_one_year_trajectory.csv` | Fig. S4: continued ETV treatment; only the displayed scenario |
 | `parameter_correlations_log10.csv` | Full-posterior Pearson correlations cited in the main text with Fig. S3 |
@@ -222,7 +222,9 @@ The main analysis has four chains of 1,280,000 iterations, discarding the first 
 
 Main trajectories use 2,000 joint posterior draws (seed = base seed + 32). Their pointwise 2.5th/50th/97.5th percentiles define the median and 95% credible interval. At time zero, the full retained initial-value samples determine the credible summaries. Posterior predictive intervals add normal error on the natural-log scale using the matching marker-specific variance draw. They describe a new replicate-mean observation, not an individual replicate or a simultaneous trajectory band.
 
-Fig. 2b compares the observations with the same pointwise posterior median trajectories as Fig. 2a, evaluated at the observation times. Pearson correlation, Lin concordance and RMSE are computed after log10 transformation, using only the 68 distinct validation observations. The residual sums in `fit_validation_metrics.csv` also refer to these median trajectories; they are not the minimized optimization RSS stored in `analysis.rds`. Posterior predictive coverage uses the existing predictive intervals.
+For Figs. 1/2/S2, each joint posterior sample is first propagated through the model. The center line is the arithmetic mean of those trajectories at each time point, on the original copies/well scale; the logarithm is applied only for display. It is not the trajectory obtained from mean parameter values. Interval bounds remain the 2.5th and 97.5th percentiles. At day 0, the mean and interval bounds use all retained initial-value draws.
+
+Fig. 2b compares the observations with the same pointwise posterior mean trajectories as Fig. 2a, evaluated at the observation times. Pearson correlation, Lin concordance and RMSE are computed after log10 transformation, using only the 68 distinct validation observations. The residual sums in `fit_validation_metrics.csv` also refer to these mean trajectories; they are not the minimized optimization RSS stored in `analysis.rds`. Posterior predictive coverage uses the existing predictive intervals.
 
 Under untreated Condition 1, the instantaneous production fluxes are
 
@@ -264,6 +266,6 @@ The posterior file is preserved byte for byte, including historical metadata tha
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.2` adds the reproducible λ/r likelihood-profile diagnostic. The main data, posterior, numerical summaries and figures are unchanged from `v1.0.1`, which aligned the Fig. 2b validation predictions with the posterior median trajectories in Fig. 2a. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.3` restores the original pointwise trajectory-mean convention in Figs. 1/2/S2, with matching Fig. 2b validation predictions. The experimental data, model, bounds, optimized fit, posterior draws, and all credible and predictive interval limits are unchanged. The λ/r likelihood-profile diagnostic added in `v1.0.2` is retained. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.

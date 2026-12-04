@@ -15,7 +15,7 @@ for (marker in c("ccc", "dna")) {
   p <- if (marker == "ccc") "x0" else "y0"
   s <- parameters[parameters$parameter == p, ]
   take <- credible$marker == marker & credible$time == 0
-  credible[take, c("lower", "median", "upper")] <- rep(list(s$ETI_lower, s$median, s$ETI_upper), 1)
+  credible[take, c("lower", "median", "upper", "mean")] <- rep(list(s$ETI_lower, s$median, s$ETI_upper, s$mean), 1)
 }
 
 # Place a panel inside a larger figure. Coordinates are specified in the parent
@@ -39,7 +39,7 @@ trajectory_panel <- function(k) {
     z <- select_series(credible, k, marker)
     v <- select_series(observed, k, marker)
     polygon_at(f, c(X(z$time), rev(X(z$time))), c(Y(z$lower), rev(Y(z$upper))), marker_colors[marker], .30)
-    line_at(f, X(z$time), Y(z$median), marker_colors[marker], 8)
+    line_at(f, X(z$time), Y(z$mean), marker_colors[marker], 8)
     points_at(f, X(v$time), Y(v$value), 21, marker_colors[marker])
   }
   line_at(f, c(244, 244, 1475), c(23, 1311, 1311), "black", 8)
@@ -217,7 +217,7 @@ validation_panel <- function() {
   finish_canvas()
 }
 scatter_plot <- function(marker) {
-  # The observation table uses the pointwise posterior medians shown in panel a.
+  # The observation table uses the pointwise posterior means shown in panel a.
   # Pearson R, Lin CCC and RMSE are calculated on the log10 scale.
   f <- canvas(1500, 1500, "top")
   color <- marker_colors[marker]

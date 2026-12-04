@@ -107,11 +107,11 @@ check_data_results <- function() {
   key <- function(x) paste(x$condition, x$marker, x$time)
   ix <- match(key(obs), key(trajectory))
   stopifnot(!anyNA(ix), !anyDuplicated(key(trajectory)),
-    all(obs$prediction_summary == "pointwise posterior median trajectory"),
-    isTRUE(all.equal(obs$predicted, trajectory$median[ix], tolerance = 1e-12)),
+    all(obs$prediction_summary == "pointwise posterior mean trajectory"),
+    isTRUE(all.equal(obs$predicted, trajectory$mean[ix], tolerance = 1e-12)),
     identical(obs$use_for_validation, now$use_for_validation))
   cat("PASS: canonical data, treatment schedules, shared observations, archived draws, bounds and RSS.\n")
-  cat("PASS: Fig. 2a/2b use the same posterior median predictions.\n")
+  cat("PASS: Fig. 2a/2b use the same posterior mean predictions.\n")
 }
 
 # check_reproduction

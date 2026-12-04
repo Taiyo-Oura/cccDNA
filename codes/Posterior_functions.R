@@ -43,10 +43,15 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
     z$role <- ifelse(z$condition <= 4, "Fitting: Conditions 1-4", "Validation: Conditions 5-8")
     z$status <- label
     if (type == "credible") {
+      # Average trajectories on the original copies/well scale, then plot on
+      # the logarithmic axis, as in the original Fig. 1/2 implementation.
+      # This is not a trajectory evaluated at posterior-mean parameters.
+      z$mean <- colMeans(values)
       for (marker in c("ccc", "dna")) {
         initial_parameter <- if (marker == "ccc") "x0" else "y0"
         initial_q <- quantile(samples[, initial_parameter], c(.025, .5, .975))
         z[z$time == 0 & z$marker == marker, c("lower", "median", "upper")] <- matrix(rep(initial_q, each = sum(z$time == 0 & z$marker == marker)), ncol = 3)
+        z$mean[z$time == 0 & z$marker == marker] <- mean(samples[, initial_parameter])
       }
     }
     write_csv(z, paste0("trajectory_", type, "_95"), outdir)
@@ -82,9 +87,9 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
   write_csv(flux, "Fig3_source_flux_and_fraction", outdir)
   invisible(list(summary = summary, diagnostics = diagnostics, credible = credible, pi = pi, ok = ok))
 }
-# Compare observations with the same pointwise posterior medians drawn in
-# Figs. 1/2a/S2. These are medians of trajectories, not a trajectory evaluated
-# at median parameters. Agreement metrics use distinct observations only.
+# Compare observations with the same pointwise posterior means drawn in
+# Figs. 1/2a/S2. These are means of trajectories on the original scale, not
+# a trajectory evaluated at mean parameters. Use distinct observations only.
 validation_report <- function(d, outdir, posterior) {
   obs <- d
   key <- function(x) paste(x$condition, x$marker, x$time)
@@ -94,10 +99,10 @@ validation_report <- function(d, outdir, posterior) {
     !anyDuplicated(key(credible)), !anyDuplicated(key(pi)))
   ix <- match(key(obs), key(credible))
   ip <- match(key(obs), key(pi))
-  stopifnot(!anyNA(ix), !anyNA(ip), all(is.finite(credible$median[ix])),
-    all(credible$median[ix] > 0))
-  obs$predicted <- credible$median[ix]
-  obs$prediction_summary <- "pointwise posterior median trajectory"
+  stopifnot(!anyNA(ix), !anyNA(ip), all(is.finite(credible$mean[ix])),
+    all(credible$mean[ix] > 0))
+  obs$predicted <- credible$mean[ix]
+  obs$prediction_summary <- "pointwise posterior mean trajectory"
   obs$ln_residual <- log(obs$value / obs$predicted)
   obs$log10_residual <- obs$ln_residual / log(10)
   obs$PI_lower <- pi$lower[ip]
