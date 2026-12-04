@@ -1,6 +1,6 @@
 # Verification — 2026-12-04
 
-The publication package contains 95 files. Its four top-level folders are `codes/`, `data/`, `results/` and `figure/`. The 13 code files are flat; each participates in the documented workflow.
+The publication package contains 96 files. Its four top-level folders are `codes/`, `data/`, `results/` and `figure/`. The 13 code files are flat; each participates in the documented workflow.
 
 `results/` contains 31 files: 11 main-analysis files, 17 inputs for Figs. S3/S5 and three reproducibility records. Alternative-domain MCMC, range comparisons, profile diagnostics, r-quartile reports, five-year threshold calculations, unused source-AUC summaries and response-only tables are excluded. These analyses remain in the original working project. The publication workflow does not regenerate them.
 
@@ -32,4 +32,4 @@ d6cba1940dce446306eb2ef322739de1f0871639cb7146f7654a3f4c21cbfefc
 
 `runtime_environment.txt` records the R environment. `SHA256SUMS.txt` covers all release files except itself. Run `Rscript codes/Run_analysis.R check` for integrity/model/data checks; the root README gives the full reproduction commands.
 
-Temporary builds, test chains and duplicate generated outputs are excluded. No GitHub publication or Zenodo deposit was performed. This cleanup changes the release contents and reporting workflow, not the adopted scientific analysis or figure design.
+Temporary builds, test chains and duplicate generated outputs are excluded. The scientific-package checks above preceded publication. Citation metadata was subsequently added for the GitHub–Zenodo release; numerical inputs and figures remain unchanged. This cleanup changes the release contents and reporting workflow, not the adopted scientific analysis or figure design.

@@ -243,6 +243,6 @@ The posterior file is preserved byte for byte, including historical metadata tha
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. The accompanying ZIP contains the same files for a Zenodo deposit. Use the agreed author list, manuscript title and version, then add the issued DOI and release URL. No upload or completed deposit is claimed.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. The accompanying ZIP contains the same release files. Software release `v1.0.0` preserves the manuscript analysis; its citation metadata and author order are recorded in `CITATION.cff`. GitHub–Zenodo integration archives the tagged release and assigns a version-specific DOI.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.
