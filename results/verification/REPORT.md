@@ -26,3 +26,5 @@ Only Fig. 1, Fig. 2, Fig. S2 and their affected separate panels change. All othe
 ## Mean versus median comparison
 
 For the 0.5-day plotting grid from day 2 through day 60 across all eight conditions, mean-to-median differences have a median of 2.57% for cccDNA and 3.88% for intracellular HBV DNA. The maximum differences are 10.46% (0.0432 log10 units) and 19.82% (0.0785 log10 units), respectively. At day 0, the intracellular HBV DNA mean is 8.894 copies/well and the median is 0.319 copies/well; both use all retained draws. This larger relative difference reflects the skewed initial-value posterior. Mean and median columns are both available in the trajectory CSV, allowing direct reproduction of this comparison.
+
+Zenodo archive: https://doi.org/10.5281/zenodo.24850048 (v1.0.3). The main branch adds the assigned DOI after archiving; scientific files are identical to the tagged release.

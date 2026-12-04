@@ -2,7 +2,7 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Analysis release: **v1.0.3** · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.3) · [Zenodo version history](https://doi.org/10.5281/zenodo.24816224)
+Archived analysis: **v1.0.3** · [Zenodo DOI: 10.5281/zenodo.24850048](https://doi.org/10.5281/zenodo.24850048) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.3)
 
 ```text
 codes/     14 code files; no subfolders
