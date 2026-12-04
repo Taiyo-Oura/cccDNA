@@ -50,6 +50,7 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
       }
     }
     write_csv(z, paste0("trajectory_", type, "_95"), outdir)
+    if (type == "credible") credible <- z
     if (type == "predictive") pi <- z
   }
   # Fig.3 uses the SAME joint parameter/initial-value draws as Figs.1/2.
@@ -79,22 +80,29 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
     )
   }))
   write_csv(flux, "Fig3_source_flux_and_fraction", outdir)
-  invisible(list(summary = summary, diagnostics = diagnostics, pi = pi, ok = ok))
+  invisible(list(summary = summary, diagnostics = diagnostics, credible = credible, pi = pi, ok = ok))
 }
-# Best-fit agreement and interval coverage, using distinct observations only.
-validation_report <- function(fit, d, outdir, posterior) {
+# Compare observations with the same pointwise posterior medians drawn in
+# Figs. 1/2a/S2. These are medians of trajectories, not a trajectory evaluated
+# at median parameters. Agreement metrics use distinct observations only.
+validation_report <- function(d, outdir, posterior) {
   obs <- d
-  obs$predicted <- predict_rows(exp(fit$par), d)
+  key <- function(x) paste(x$condition, x$marker, x$time)
+  credible <- posterior$credible
+  pi <- posterior$pi
+  stopifnot(!is.null(credible), !is.null(pi),
+    !anyDuplicated(key(credible)), !anyDuplicated(key(pi)))
+  ix <- match(key(obs), key(credible))
+  ip <- match(key(obs), key(pi))
+  stopifnot(!anyNA(ix), !anyNA(ip), all(is.finite(credible$median[ix])),
+    all(credible$median[ix] > 0))
+  obs$predicted <- credible$median[ix]
+  obs$prediction_summary <- "pointwise posterior median trajectory"
   obs$ln_residual <- log(obs$value / obs$predicted)
   obs$log10_residual <- obs$ln_residual / log(10)
-  if (!is.null(posterior)) {
-    pi <- posterior$pi
-    key <- function(x) paste(x$condition, x$marker, x$time)
-    ix <- match(key(obs), key(pi))
-    obs$PI_lower <- pi$lower[ix]
-    obs$PI_upper <- pi$upper[ix]
-    obs$PI_covered <- obs$value >= obs$PI_lower & obs$value <= obs$PI_upper
-  }
+  obs$PI_lower <- pi$lower[ip]
+  obs$PI_upper <- pi$upper[ip]
+  obs$PI_covered <- obs$value >= obs$PI_lower & obs$value <= obs$PI_upper
   write_csv(obs, "observed_vs_predicted", outdir)
   metric <- function(z) {
     a <- log10(z$value)

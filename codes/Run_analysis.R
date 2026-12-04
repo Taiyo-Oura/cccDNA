@@ -138,7 +138,7 @@ estimate_and_report <- function(stage, root, input) {
       stopifnot(file.copy(original, destination, overwrite = TRUE))
     }
     post <- posterior_reports(obj$mcmc, obj$fit, obj$data, out, ndraw = 2000)
-    validation_report(obj$fit, obj$data, out, post)
+    validation_report(obj$data, out, post)
     ratio <- etv_report(obj, out, ndraw = 1000)
     manuscript_report(obj, out, ratio)
   }

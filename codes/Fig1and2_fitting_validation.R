@@ -217,6 +217,8 @@ validation_panel <- function() {
   finish_canvas()
 }
 scatter_plot <- function(marker) {
+  # The observation table uses the pointwise posterior medians shown in panel a.
+  # Pearson R, Lin CCC and RMSE are calculated on the log10 scale.
   f <- canvas(1500, 1500, "top")
   color <- marker_colors[marker]
   X <- function(v) 382 + 236 * (log10(v) - 5)

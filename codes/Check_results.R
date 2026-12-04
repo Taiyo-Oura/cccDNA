@@ -101,7 +101,17 @@ check_data_results <- function() {
   objective <- make_objective(subset(now, use_for_fit))
   stopifnot(abs(objective(a$fit$par) - a$fit$rss) < 1e-8)
   stopifnot(all(read.csv("results/main/mcmc_diagnostics.csv")$convergence_screen_pass))
+  # Guard against using a different point estimate in Fig. 2b than in Fig. 2a.
+  obs <- read.csv("results/main/observed_vs_predicted.csv")
+  trajectory <- read.csv("results/main/trajectory_credible_95.csv")
+  key <- function(x) paste(x$condition, x$marker, x$time)
+  ix <- match(key(obs), key(trajectory))
+  stopifnot(!anyNA(ix), !anyDuplicated(key(trajectory)),
+    all(obs$prediction_summary == "pointwise posterior median trajectory"),
+    isTRUE(all.equal(obs$predicted, trajectory$median[ix], tolerance = 1e-12)),
+    identical(obs$use_for_validation, now$use_for_validation))
   cat("PASS: canonical data, treatment schedules, shared observations, archived draws, bounds and RSS.\n")
+  cat("PASS: Fig. 2a/2b use the same posterior median predictions.\n")
 }
 
 # check_reproduction

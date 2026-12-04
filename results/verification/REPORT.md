@@ -1,37 +1,30 @@
-# Verification — 2026-12-04
+# Verification — v1.0.1 — 2026-12-04
 
-The publication package contains 96 files. Its four top-level folders are `codes/`, `data/`, `results/` and `figure/`. The 13 code files are flat; each participates in the documented workflow.
+Fig. 2b now uses the same pointwise posterior median trajectories as Fig. 2a. The medians are matched to each observation by condition, marker and sampling time. They are not predictions evaluated at a vector of median parameters.
 
-`results/` contains 31 files: 11 main-analysis files, 17 inputs for Figs. S3/S5 and three reproducibility records. Alternative-domain MCMC, range comparisons, profile diagnostics, r-quartile reports, five-year threshold calculations, unused source-AUC summaries and response-only tables are excluded. These analyses remain in the original working project. The publication workflow does not regenerate them.
+Pearson correlation, Lin concordance and RMSE are calculated on the log10 scale. Only the 68 distinct validation observations are included: 33 intracellular HBV DNA and 35 cccDNA measurements. Shared observations and fitting observations are excluded as before. Predictive-interval coverage is unchanged (33/33 HBV DNA, 33/35 cccDNA).
 
-| Check | Result |
-| --- | --- |
-| Scientific inputs and artwork | All eight data files, the adopted main posterior and all 39 PDF/SVG/PNG files are byte-identical to the previous publication package |
-| Model and data | C/R equivalence, treatment switches, complete-ETV limit, mesh/tolerance checks, parameter bounds and canonical-data checks passed |
-| Observation accounting | 260 displayed means; 86 unique fitting and 68 unique validation means |
-| Main numerical inputs | Nine retained/renamed CSV tables reproduced within relative 1e-11 / absolute 1e-12 tolerance; the ETV table retains only the scenario used in Fig. S4 |
-| Manuscript values | Nine reported values consolidated in `main/manuscript_summary.csv`; half-lives, ETV contrasts and one-year prediction agree with the previous full-posterior/subset summaries |
-| Plotting inputs | All 17 required Fig. S3/S5 inputs reproduce within tolerance |
-| Main/SI figures and panels | All 13 PNGs regenerated identically from the retained/recomputed inputs |
-| Optimization | Main-domain-only optimization exactly reproduced the adopted parameter vector, bounds and RSS (65.7883356482992) |
-| MCMC workflow | Four 2,000-iteration test chains and sampler metadata exactly matched the previous workflow |
+| Marker | n | Pearson R | Lin CCC | RMSE (log10) |
+| --- | ---: | ---: | ---: | ---: |
+| Intracellular HBV DNA | 33 | 0.991096 | 0.987667 | 0.188583 |
+| cccDNA | 35 | 0.983176 | 0.960197 | 0.314407 |
 
-`Rscript codes/Run_analysis.R verify` checks 10 main CSVs, 17 plotting-input CSVs and 13 PNGs (40 checks). Short MCMC chains verify software equivalence only and do not pass the publication convergence screen. They are not distributed as analysis results. The complete adopted posterior is unchanged; no full MCMC rerun was needed for this cleanup.
+## Scope and verification
 
-The full posterior is preserved byte for byte, including historical metadata. Its source in the original working project is:
+- The two changed numerical tables are `observed_vs_predicted.csv` and `fit_validation_metrics.csv`. Every one of the 260 displayed predictions matches the corresponding median in `trajectory_credible_95.csv`.
+- An independent calculation reproduced the validation Pearson correlations, Lin concordances and RMSE values to absolute tolerance 1e-12.
+- The raw/processed experimental data, observation-use flags, optimized parameters and full posterior are unchanged. No optimization or MCMC rerun was required.
+- All other main-table values and all 17 plotting-input files are unchanged.
+- Only Fig. 2 and its separate panel b change. The other 11 PNGs, including Fig. 2a and every supplementary figure, reproduce identically.
+- `check` verifies archive integrity, C/R model equivalence, treatment switches, the complete-ETV limit, mesh/tolerance invariance, bounds, data accounting, the adopted RSS, and the Fig. 2a/2b prediction identity.
+- `verify` compares all 10 main CSVs, 17 plotting-input CSVs and 13 PNGs (40 checks). Table tolerances are relative 1e-11 / absolute 1e-12.
 
-```
-revision/results/condition67_corrected_20261126/domain_1e9/run_1280000/global_r_proposal/analysis.rds
-```
+The residual sums in `fit_validation_metrics.csv` now describe posterior median predictions, not the minimized RSS. The minimized natural-log RSS remains 65.7883356482992 in the saved fit.
 
-SHA-256 of `results/main/analysis.rds`:
+The complete adopted posterior is preserved byte for byte. SHA-256 of `results/main/analysis.rds`:
 
 ```
 d6cba1940dce446306eb2ef322739de1f0871639cb7146f7654a3f4c21cbfefc
 ```
 
-`runtime_environment.txt` records the R environment. `SHA256SUMS.txt` covers all release files except itself. Run `Rscript codes/Run_analysis.R check` for integrity/model/data checks; the root README gives the full reproduction commands.
-
-Temporary builds, test chains and duplicate generated outputs are excluded. The scientific-package checks above preceded publication. Citation metadata was subsequently added for the GitHub–Zenodo release; numerical inputs and figures remain unchanged. This cleanup changes the release contents and reporting workflow, not the adopted scientific analysis or figure design.
-
-Zenodo archive: https://doi.org/10.5281/zenodo.24816225 (v1.0.0). The DOI was added to the main-branch README and citation metadata after archiving; the archived tag remains unchanged.
+The package retains 96 files, with 13 flat code files and 31 result files. Auxiliary range/profile analyses and reviewer-only outputs remain outside the publication package. `runtime_environment.txt` records the verified R 4.5.1 environment. `SHA256SUMS.txt` covers every release file except itself. GitHub–Zenodo release metadata is provided by `CITATION.cff`.
