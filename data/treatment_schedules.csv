@@ -1,0 +1,9 @@
+"condition","role","ETV","Tet"
+1,"fitting",Inf,Inf
+2,"fitting",0,Inf
+3,"fitting",30,Inf
+4,"fitting",Inf,30
+5,"independent validation",0,30
+6,"independent validation",30,30
+7,"independent validation",30,45
+8,"independent validation",45,30

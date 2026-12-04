@@ -1,0 +1,10 @@
+quantity,value,unit,basis
+unique_fitting_means,86,observations,shared measurements counted once
+unique_validation_means,68,observations,excludes observations used for fitting
+cccDNA_half_life_median,5.51804676287876,days,all retained posterior draws
+HBV_DNA_half_life_median,9.45320956317524,days,all retained posterior draws
+lambda_r_Pearson_log10,-0.994020052400198,correlation,"all retained posterior draws, log10 scale"
+lambda_r_max_abs_Pearson_with_others_log10,0.206036926423364,correlation,"all retained posterior draws, log10 scale"
+cccDNA_source_fraction_day50_median,0.264538513676663,fraction,2000 joint draws; Fig. 3
+ETV_cccDNA_after_365_days_median,309189.588986698,copies/well,1000 joint draws; Fig. S4
+ETV0_vs_untreated_cccDNA_day60_log10_reduction,2.91642005490251,log10 units,negative log10 of median ratio; 1000 joint draws
