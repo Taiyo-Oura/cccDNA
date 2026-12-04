@@ -39,4 +39,4 @@ d6cba1940dce446306eb2ef322739de1f0871639cb7146f7654a3f4c21cbfefc
 
 The package retains 97 files, with 14 flat code files and 31 result files. The optional profile diagnostic code is included; its generated outputs and alternative-domain analyses are not bundled. `runtime_environment.txt` records the verified R 4.5.1 environment. `SHA256SUMS.txt` covers every release file except itself. GitHub–Zenodo release metadata is provided by `CITATION.cff`.
 
-The v1.0.2 version-specific Zenodo DOI is added to the main branch after archiving.
+Zenodo archive: https://doi.org/10.5281/zenodo.24819003 (v1.0.2). The current main branch adds the assigned DOI after archiving; scientific files and the profile code are identical to the tag.
