@@ -1,4 +1,4 @@
-# Verification — v1.0.4 — 2026-12-05
+# Verification — v1.0.5 — 2026-12-05
 
 ## Adopted parameter domains
 
@@ -12,15 +12,19 @@ The independent multistart refit recovered RSS 65.7883356483. The optional likel
 
 ## Figure summaries
 
-Figs.1/2/S2 use pointwise arithmetic means of joint-draw model trajectories on the original scale. Fig.2b uses these same predictions. Credible intervals contain parameter uncertainty; predictive intervals additionally use the jointly inferred marker-specific observation variance. Fig.3 retains posterior-median flux curves with 95% credible bands and posterior-mean fraction bars with ±1 posterior SD.
+Figs.1/2/S2 use pointwise arithmetic means of joint-draw model trajectories on the original scale. Fig.2b uses these same predictions. Credible intervals contain parameter uncertainty; predictive intervals additionally use the jointly inferred marker-specific observation variance. Fig.3 retains posterior-mean flux curves with 95% credible bands and posterior-mean fraction bars with ±1 posterior SD.
 
 | Marker | n | Pearson R | Lin CCC | RMSE log10 | Predictive coverage |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ccc | 35 | 0.983543 | 0.961242 | 0.309766 | 33/35 |
 | dna | 33 | 0.992172 | 0.988306 | 0.183454 | 33/33 |
 
-The same-data half-life medians are 5.86, 5.59 and 5.62 days for baseline, three additional decades and the adopted four additional decades.
+The same-data half-lives calculated as ln(2) divided by the posterior mean degradation rate are 5.46, 5.11 and 5.09 days for baseline, three additional decades and the adopted four additional decades.
 
 The archived check command verifies 98 hashes, model/data consistency, all parameter bounds, unique observations, RSS and matching Fig.2 predictions. The reproduction verify command compares 40 main/SI tables and PNGs. The optional range-sensitivity table is generated separately by Range_sensitivity.R all and is not a result of the main-posterior summaries command.
 
-GitHub release v1.0.4 is archived at https://doi.org/10.5281/zenodo.24850567 (concept DOI: https://doi.org/10.5281/zenodo.24816224). The main branch records the assigned version DOI; the release archive retains the concept DOI available when it was created.
+The release will be archived through the existing concept DOI https://doi.org/10.5281/zenodo.24816224. The main branch will record the assigned version DOI after archiving.
+
+## Original reporting convention
+
+Table 1 uses posterior means. Reported half-lives are ln(2)/mean(rate), matching the original manuscript definition, rather than mean(ln(2)/rate). The posterior file and all interval limits are unchanged from v1.0.4. Numerical reports, curves and captions were regenerated with this convention.

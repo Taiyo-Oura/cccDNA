@@ -242,11 +242,11 @@ plot_all<-function(){
  layout(rbind(c(1,1,1),c(2,3,4),c(5,6,7),c(8,0,0)),heights=c(.95,1,1,1));par(family='Arial',cex=.9,oma=c(1,.4,.4,.2));plot_rss()
  for(ii in seq_along(pars)){
   q<-subset(range_table,type=='posterior' & parameter==pars[ii] & domain %in% c('0_0','3_3','4_4'))
-  q<-q[match(c('0_0','3_3','4_4'),q$domain),];stopifnot(nrow(q)==3,all(is.finite(q$median)))
+  q<-q[match(c('0_0','3_3','4_4'),q$domain),];stopifnot(nrow(q)==3,all(is.finite(q$mean)))
   par(mar=c(3.5,4.4,2.1,1),mgp=c(2.7,.6,0),las=1,bty='l');yr<-range(q$lower,q$upper);pad<-diff(yr)*.08
-  plot(1:3,q$median,type='n',xlim=c(.65,3.35),ylim=yr+c(-pad,pad),xaxt='n',xlab='Added decades',ylab='',main=labs[[ii]])
+  plot(1:3,q$mean,type='n',xlim=c(.65,3.35),ylim=yr+c(-pad,pad),xaxt='n',xlab='Added decades',ylab='',main=labs[[ii]])
   axis(1,at=1:3,labels=c('0','3','4'));segments(1:3,q$lower,1:3,q$upper,col=c('black','black','#3366CC'),lwd=.8)
-  points(1:3,q$median,pch=16,col=c('black','black','#3366CC'),cex=.7)
+  points(1:3,q$mean,pch=16,col=c('black','black','#3366CC'),cex=.7)
   if(ii==1)mtext('b',side=3,adj=-.23,line=.5,font=2,cex=1.3)
  }
 }

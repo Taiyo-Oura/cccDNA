@@ -2,7 +2,7 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Archived analysis: **v1.0.4** · [Zenodo DOI: 10.5281/zenodo.24850567](https://doi.org/10.5281/zenodo.24850567) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.4)
+Archived analysis: **v1.0.5** · [Zenodo DOI: 10.5281/zenodo.24816224](https://doi.org/10.5281/zenodo.24816224) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.5)
 
 ```text
 codes/     15 code files; no subfolders
@@ -223,6 +223,8 @@ The main analysis has four chains of 320,000 iterations, discarding the first ha
 
 ### Intervals and source contributions
 
+Table 1 reports arithmetic posterior means, matching the original manuscript. Reported half-lives are calculated as ln(2) divided by the posterior mean rate (d or ρ), not as the posterior mean of draw-specific half-lives. Conditional half-lives use the mean d within each r-quartile group. Fig. 3 source curves and Fig. S4 use arithmetic means of draw-specific predictions; Fig. 3 fraction bars and the reported day-50 fraction use the mean of draw-specific fractions. For heavily skewed parameters such as λ, the posterior mean can lie outside the equal-tailed 95% credible interval. These mean parameter values are not substituted jointly into the ODE to draw the curves. The median reference lines in the marginal-distribution diagnostic (Fig. S5) remain explicitly labeled as medians.
+
 Main trajectories use 2,000 joint posterior draws (seed = base seed + 32). Their pointwise 2.5th/50th/97.5th percentiles define the median and 95% credible interval. At time zero, the full retained initial-value samples determine the credible summaries. Posterior predictive intervals add normal error on the natural-log scale using the matching marker-specific variance draw. They describe a new replicate-mean observation, not an individual replicate or a simultaneous trajectory band.
 
 For Figs. 1/2/S2, each joint posterior sample is first propagated through the model. The center line is the arithmetic mean of those trajectories at each time point, on the original copies/well scale; the logarithm is applied only for display. It is not the trajectory obtained from mean parameter values. Interval bounds remain the 2.5th and 97.5th percentiles. At day 0, the mean and interval bounds use all retained initial-value draws.
@@ -237,7 +239,7 @@ cccDNA source     = alpha C(t)
 cccDNA fraction   = alpha C(t) / {alpha C(t) + lambda [1 - exp(-r t)]}.
 ```
 
-Every draw uses its own α and corresponding C(t); α is constant over time within that draw. Fig. 3 uses the same 2,000 joint draws as the main trajectory figures. Flux curves show posterior medians and 95% credible intervals, without observation noise. Fraction bars show the posterior mean ±1 posterior SD. The fraction is a production-source contribution, not a nuclear recycling probability.
+Every draw uses its own α and corresponding C(t); α is constant over time within that draw. Fig. 3 uses the same 2,000 joint draws as the main trajectory figures. Flux curves show posterior means and 95% credible intervals, without observation noise. Fraction bars show the posterior mean ±1 posterior SD. The fraction is a production-source contribution, not a nuclear recycling probability.
 
 One-year treatment extrapolations use 1,000 joint draws (base seed + 91). One year after day-30 initiation is model day 395. Extrapolation assumes the fitted model and culture conditions continue to hold; it is not an independently validated long-term experimental result.
 
@@ -270,9 +272,9 @@ Rscript codes/Range_sensitivity.R figures
 Rscript codes/Range_sensitivity.R all
 ```
 
-Only the λ lower bound and r upper bound are relaxed, in one-decade steps 0 through 5. Opposite bounds, other parameter domains, the 86 unique fitting observations and the inference method remain fixed. The minimum natural-log RSS decreases from 77.3003 to 65.7883 and reaches a plateau at step 3. Posterior inspection motivates step 4: at step 3, r's 97.5th percentile (0.1372) remains close to its upper bound (0.14). The same-data posterior median cccDNA half-lives are 5.86, 5.59 and 5.62 days at steps 0, 3 and 4. These are aligned domain comparisons, not a comparison with the historical manuscript estimate.
+Only the λ lower bound and r upper bound are relaxed, in one-decade steps 0 through 5. Opposite bounds, other parameter domains, the 86 unique fitting observations and the inference method remain fixed. The minimum natural-log RSS decreases from 77.3003 to 65.7883 and reaches a plateau at step 3. Posterior inspection motivates step 4: at step 3, r's 97.5th percentile (0.1372) remains close to its upper bound (0.14). The same-data cccDNA half-lives, calculated as ln(2) divided by the posterior mean degradation rate, are 5.46, 5.11 and 5.09 days at steps 0, 3 and 4. These are aligned domain comparisons, not a comparison with the historical manuscript estimate.
 
-`results/figure_data/range_sensitivity.csv` contains the RSS grid and posterior summaries. The optional script writes refits, chain draws, diagnostics and PDF/SVG/PNG response figures to a separate output folder. Cached refits and posterior files are reused. Panel b displays steps 0, 3 and 4; the retained step-5 calculations remain available as supporting sensitivity checks. Other parameters and source-contribution estimates are not assumed invariant. Main/SI figure files remain under `figure/`; response artwork is generated on demand.
+`results/figure_data/range_sensitivity.csv` contains the RSS grid and posterior summaries. The optional script writes refits, chain draws, diagnostics and PDF/SVG/PNG response figures to a separate output folder. Cached refits and posterior files are reused. Panel b displays posterior means and 95% credible intervals at steps 0, 3 and 4; the retained step-5 calculations remain available as supporting sensitivity checks. Other parameters and source-contribution estimates are not assumed invariant. Main/SI figure files remain under `figure/`; response artwork is generated on demand.
 
 ### Result objects and reproducibility
 
@@ -282,6 +284,6 @@ The archived posterior was regenerated in the selected domain. Each chain uses s
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.4` adopts the one-sided four-decade expansion of λ’s lower bound and r’s upper bound, and regenerates the posterior, numerical summaries, main/SI figures and dependence checks. The pointwise trajectory-mean convention in Figs. 1/2/S2 and matching Fig. 2b predictions is retained. The experimental data, ODE, treatment schedules and all other parameter bounds are unchanged. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.5` restores posterior-mean reporting in Table 1, source curves and associated text, and computes reported half-lives from the mean rates as in the original manuscript. The selected one-sided four-decade domains, optimized fit, posterior draws, experimental data, ODE, treatment schedules and interval limits are unchanged from v1.0.4. Figs. 1/2/S2 retain their posterior-mean trajectories and matching Fig. 2b predictions. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Fig. 3: production fluxes and the relative cccDNA contribution in Condition 1.
-# Curves/bands: posterior median and pointwise 95% CrI, from joint draws.
+# Curves/bands: posterior mean and pointwise 95% CrI, from joint draws.
 # Bars/error bars: mean +/- one posterior SD of the untransformed fraction.
 source("codes/Figure_functions.R")
 paths <- figure_paths()
@@ -45,7 +45,7 @@ draw <- function() {
   for (q in names(source_colors)) {
     z <- flux[flux$quantity == q, ]
     z <- z[order(z$time), ]
-    line_at(f, X(z$time), Z(z$median), source_colors[q], 14)
+    line_at(f, X(z$time), Z(z$mean), source_colors[q], 14)
   }
   # Right-aligned labels; the leader bends remain 115 degrees. Every endpoint
   # is recomputed from the input table, so labels follow new numerical results.
@@ -58,7 +58,7 @@ draw <- function() {
     z <- if (a$quantity == "cccDNA fraction") bars else subset(flux, quantity == a$quantity)
     z <- z[which.min(abs(z$time - a$target_day)), ]
     tx <- X(z$time)
-    ty <- if (a$quantity == "cccDNA fraction") Y(100 * z$upper_sd) else Z(z$median)
+    ty <- if (a$quantity == "cccDNA fraction") Y(100 * z$upper_sd) else Z(z$mean)
     slope <- a$slope_sign * tan(65 * pi / 180)
     elbow <- tx - (ty - y) / slope
     line_at(f, c(text_left - 15, elbow, tx), c(y, y, ty), a$color, 5)

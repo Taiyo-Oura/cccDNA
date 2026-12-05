@@ -142,10 +142,10 @@ etv_report <- function(obj, outdir, ndraw = 1000) {
   }
   q <- t(apply(trajectory, 2, quantile, c(.025, .5, .975)))
   write_csv(
-    cbind(grid, lower = q[, 1], median = q[, 2], upper = q[, 3]),
+    cbind(grid, lower = q[, 1], median = q[, 2], upper = q[, 3], mean = colMeans(trajectory)),
     "ETV_one_year_trajectory", outdir
   )
-  invisible(median(day60_ratio))
+  invisible(mean(day60_ratio))
 }
 
 # Values explicitly reported in the main text, beyond Table 1.
@@ -163,17 +163,19 @@ manuscript_report <- function(obj, outdir, day60_ratio) {
   }
   add("unique_fitting_means", sum(obj$data$use_for_fit), "observations", "shared measurements counted once")
   add("unique_validation_means", sum(obj$data$use_for_validation), "observations", "excludes observations used for fitting")
-  add("cccDNA_half_life_median", median(log(2) / s[, "dx"]), "days", "all retained posterior draws")
-  add("HBV_DNA_half_life_median", median(log(2) / s[, "rho"]), "days", "all retained posterior draws")
+  # Original manuscript convention: transform the posterior mean rate.
+  # This plug-in estimate is NOT the posterior mean of individual half-lives.
+  add("cccDNA_half_life_at_mean_rate", log(2) / mean(s[, "dx"]), "days", "ln(2) / posterior mean d; all retained draws")
+  add("HBV_DNA_half_life_at_mean_rate", log(2) / mean(s[, "rho"]), "days", "ln(2) / posterior mean rho; all retained draws")
   add("lambda_r_Pearson_log10", co["lambda", "rr"], "correlation", "all retained posterior draws, log10 scale")
   add("lambda_r_max_abs_Pearson_with_others_log10", max(abs(co[c("lambda", "rr"), other])), "correlation", "all retained posterior draws, log10 scale")
   # Conditional half-life summaries used to assess the lambda/r compensation.
   r_group <- cut(s[, "rr"], quantile(s[, "rr"], seq(0, 1, .25)), include.lowest = TRUE, labels = FALSE)
-  conditional_half_life <- tapply(log(2) / s[, "dx"], r_group, median)
-  add("r_quartile_cccDNA_half_life_median_min", min(conditional_half_life), "days", "all retained draws; quartiles of r")
-  add("r_quartile_cccDNA_half_life_median_max", max(conditional_half_life), "days", "all retained draws; quartiles of r")
-  add("cccDNA_source_fraction_day50_median", fraction$median, "fraction", "2000 joint draws; Fig. 3")
-  add("ETV_cccDNA_after_365_days_median", etv$median[etv$time == 395], "copies/well", "1000 joint draws; Fig. S4")
-  add("ETV0_vs_untreated_cccDNA_day60_log10_reduction", -log10(day60_ratio), "log10 units", "negative log10 of median ratio; 1000 joint draws")
+  conditional_half_life <- tapply(s[, "dx"], r_group, function(d) log(2) / mean(d))
+  add("r_quartile_cccDNA_half_life_at_mean_rate_min", min(conditional_half_life), "days", "ln(2) / group mean d; all retained draws; quartiles of r")
+  add("r_quartile_cccDNA_half_life_at_mean_rate_max", max(conditional_half_life), "days", "ln(2) / group mean d; all retained draws; quartiles of r")
+  add("cccDNA_source_fraction_day50_mean", fraction$mean, "fraction", "2000 joint draws; Fig. 3")
+  add("ETV_cccDNA_after_365_days_mean", etv$mean[etv$time == 395], "copies/well", "1000 joint draws; Fig. S4")
+  add("ETV0_vs_untreated_cccDNA_day60_log10_reduction", -log10(day60_ratio), "log10 units", "negative log10 of mean within-draw ratio; 1000 joint draws")
   write_csv(do.call(rbind, rows), "manuscript_summary", outdir)
 }
