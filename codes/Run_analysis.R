@@ -74,16 +74,16 @@ estimate_and_report <- function(stage, root, input) {
     out <- file.path(root, "main")
     dir.create(out, recursive = TRUE, showWarnings = FALSE)
     set.seed(seed + 3009)
-    b <- range_bounds(9)
+    b <- range_bounds()
     message("Optimizing the fixed main-analysis domain with eight starts")
-    fit <- fit_multistart(objective, b, nstart = 8, start = initialization$expanded_fit, maxit = 4000)
+    fit <- fit_multistart(objective, b, nstart = 8, start = initialization$main_fit, maxit = 4000)
     fit$bounds <- b
     saveRDS(list(fit = fit, data = inp$data), file.path(out, "fit.rds"))
     message("Fitted RSS: ", format(fit$rss, digits = 15))
   }
 
   if (stage == "mcmc") {
-    niter <- as.integer(Sys.getenv("CCCDNA_ITER", "1280000"))
+    niter <- as.integer(Sys.getenv("CCCDNA_ITER", "320000"))
     workers <- as.integer(Sys.getenv("CCCDNA_WORKERS", "4"))
     stopifnot(niter >= 2000, workers >= 1, workers <= 4)
     # A new fit takes precedence; otherwise use the fit stored with the archived posterior.
@@ -97,10 +97,10 @@ estimate_and_report <- function(stage, root, input) {
     out <- file.path(root, "main")
     dir.create(out, recursive = TRUE, showWarnings = FALSE)
     starts <- lapply(initialization$posterior_starts, function(s) pmin(pmax(s, b$lower + 1e-6), b$upper - 1e-6))
-    starts[[1]] <- fit$par
+    starts[[1]] <- pmin(pmax(fit$par, b$lower + 1e-6), b$upper - 1e-6)
     one_chain <- function(ch) {
       # Each chain has its own deterministic seed, independent of worker count.
-      set.seed(seed + 4900 + ch)
+      set.seed(2026120900L + ch)
       run_mcmc(objective, d, b, fit$par, niter, floor(niter / 2),
         nchains = 1,
         initial_states = list(starts[[ch]]), global_r_probability = .1
@@ -119,7 +119,8 @@ estimate_and_report <- function(stage, root, input) {
     m$initial_states <- lapply(chains, function(x) x$initial_states[[1]])
     ans <- list(
       fit = fit,
-      data = obj$data, mcmc = m, settings = list(mode = "domain_1e9", seed = seed)
+      data = obj$data, mcmc = m, settings = list(mode = "one_sided_4", chain_seed_base = 2026120900L,
+        lambda_lower_decades = 4L, r_upper_decades = 4L, iterations = niter)
     )
     saveRDS(ans, file.path(out, "analysis.rds"))
     diag <- mcmc_diagnostics(m)

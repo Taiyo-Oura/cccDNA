@@ -47,7 +47,8 @@ check_model <- function() {
   stopifnot(max(abs(log(a[, -1] / b[match(a[, 1], b[, 1]), -1]))) < 1e-5)
   stopifnot(
     length(initial) == 9, !("tme30" %in% names(initial)), make_bounds(initial)$upper["epsilon"] == 0,
-    make_bounds(initial, TRUE)$lower["rr"] == log(initial["rr"] * 1e-6)
+    isTRUE(all.equal(exp(range_bounds()$lower[c("lambda", "rr")]), c(lambda=1.115e7, rr=1.4e-10))),
+    isTRUE(all.equal(exp(range_bounds()$upper[c("lambda", "rr")]), c(lambda=1.115e17, rr=1.4)))
   )
   cat("PASS: C/R equivalence, switches, ETV limiting case, mesh/tolerance invariance, parameter bounds\n")
 }
@@ -94,9 +95,9 @@ check_data_results <- function() {
   }
   stopifnot(
     length(a$mcmc$chains) == 4,
-    all(vapply(a$mcmc$chains, nrow, integer(1)) == 640000L),
+    all(vapply(a$mcmc$chains, nrow, integer(1)) == 160000L),
     a$mcmc$global_r_probability == .1,
-    isTRUE(all.equal(range_bounds(9), a$fit$bounds))
+    isTRUE(all.equal(range_bounds(), a$fit$bounds))
   )
   objective <- make_objective(subset(now, use_for_fit))
   stopifnot(abs(objective(a$fit$par) - a$fit$rss) < 1e-8)
@@ -123,6 +124,9 @@ check_reproduction <- function(generated = "results/reproduced") {
   }
   for (folder in c("main", "figure_data")) {
     for (file in list.files(file.path("results", folder), pattern = "\\.csv$", full.names = TRUE)) {
+      # This optional sensitivity table comes from separate multi-domain runs,
+      # not from the main posterior. Reproduce it with Range_sensitivity.R all.
+      if (basename(file) == "range_sensitivity.csv") next
       a <- read.csv(file, check.names = FALSE)
       target <- if (folder == "figure_data") {
         file.path(generated, "figure_data", basename(file))

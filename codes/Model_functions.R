@@ -12,11 +12,14 @@ seed <- 20260930L
 # Independent inverse-gamma priors on the two natural-log observation variances.
 variance_prior <- c(shape = 2, scale = .5)
 shared_observation_map_file <- "data/shared_observations.csv"
-# Main-analysis lambda/r bounds; all other parameters use their fixed domains.
-range_bounds <- function(exponent = 9) {
+# Expand only lambda's lower bound and r's upper bound from the baseline.
+# Four additional decades give lambda=[1.115e7,1.115e17], r=[1.4e-10,1.4].
+# D(0)<=100 encodes the assumed low initial DNA level; f and epsilon are <=1.
+range_bounds <- function(extra_decades = 4) {
+  stopifnot(length(extra_decades) == 1, is.finite(extra_decades), extra_decades >= 0)
   b <- make_bounds(initial)
-  b$lower[c("lambda", "rr")] <- log(initial[c("lambda", "rr")]) - exponent * log(10)
-  b$upper[c("lambda", "rr")] <- log(initial[c("lambda", "rr")]) + exponent * log(10)
+  b$lower["lambda"] <- b$lower["lambda"] - extra_decades * log(10)
+  b$upper["rr"] <- b$upper["rr"] + extra_decades * log(10)
   b
 }
 

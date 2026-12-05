@@ -2,10 +2,10 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Archived analysis: **v1.0.3** · [Zenodo DOI: 10.5281/zenodo.24850048](https://doi.org/10.5281/zenodo.24850048) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.3)
+Archived analysis: **v1.0.4** · [Zenodo DOI: 10.5281/zenodo.24816224](https://doi.org/10.5281/zenodo.24816224) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.4)
 
 ```text
-codes/     14 code files; no subfolders
+codes/     15 code files; no subfolders
 data/      Experimental data, treatment schedules and estimation starts
 results/   Main posterior, manuscript/SI inputs and reproducibility records
 figure/    Main figures, supplementary figures and separate panels
@@ -41,6 +41,7 @@ Each figure script reads its numerical inputs, draws the panels and exports PDF,
 | `Model_equations.c` | Piecewise ODE propagation and derivative implementation |
 | `Posterior_functions.R` | Numerical reports, intervals, validation, source contributions and manuscript values |
 | `Figure_functions.R` | Shared R drawing/export functions and posterior plot-data export |
+| `Range_sensitivity.R` | Optional one-sided domain refits, MCMC comparisons and Response Fig. 1 |
 | `Profile_likelihood.R` | Optional lambda/r likelihood profiles, with marker-specific variances profiled analytically |
 | `Check_results.R` | Archive integrity, C/R equivalence, data checks and reproduction comparisons |
 
@@ -76,7 +77,7 @@ Rscript codes/Run_analysis.R mcmc --results results/reproduced/results --workers
 Rscript codes/Run_analysis.R --help
 ```
 
-Four chains use 1,280,000 iterations each for the main domain (λ/r reference-value multipliers 10^±9). Half of each chain is warmup. `--iterations 2000 --output results/reproduced/smoke` is a software test only; it must not replace the converged analysis. Seeds and computational starts are fixed. Platform differences can affect optimization and Monte Carlo trajectories; the archived draws are the exact numerical reference. Windows uses serial execution when fork-based parallelism is unavailable; verification was performed on macOS.
+Four chains use 320,000 iterations each for the selected one-sided domain (λ reference-value multipliers 10⁻⁷–10³; r multipliers 10⁻³–10⁷). Half of each chain is warmup. `--iterations 2000 --output results/reproduced/smoke` is a software test only; it must not replace the converged analysis. Seeds and computational starts are fixed. Platform differences can affect optimization and Monte Carlo trajectories; the archived draws are the exact numerical reference. Windows uses serial execution when fork-based parallelism is unavailable; verification was performed on macOS.
 
 Dependencies are deSolve, readxl, coda, HDInterval, ragg and digest. PDF/SVG export needs Cairo-enabled R graphics. Model checks, estimation and numerical reports also need a C compiler for `R CMD SHLIB`; drawing saved tables does not. Versions are recorded in `results/verification/runtime_environment.txt`. Fonts and third-party runtimes are not redistributed.
 
@@ -194,17 +195,19 @@ Optimization and posterior inference use the same fixed bounds. Bounds are defin
 | D(0) | `y0` | copies/well | 1 | 0.001 to 100 |
 | d | `dx` | day⁻¹ | 0.193 | 1.93e-4 to 193 |
 | ε | `epsilon` | dimensionless | 0.999 | 9.99e-4 to 1 |
-| λ | `lambda` | copies/well/day | 1.115e14 | 1.115e5 to 1.115e23 |
+| λ | `lambda` | copies/well/day | 1.115e14 | 1.115e7 to 1.115e17 |
 | f | `f` | dimensionless | 0.0877 | 8.77e-5 to 1 |
 | α | `alpha` | day⁻¹ | 1 | 0.001 to 1000 |
 | ρ | `rho` | day⁻¹ | 0.1 | 1e-4 to 100 |
-| r | `rr` | day⁻¹ | 1.4e-7 | 1.4e-16 to 140 |
+| r | `rr` | day⁻¹ | 1.4e-7 | 1.4e-10 to 1.4 |
+
+The domains for parameters other than λ and r start from 10⁻³–10³ times the reference values. Six-order-of-magnitude domains have precedent in quantitative biological modeling ([Raue et al., 2013](https://doi.org/10.1371/journal.pone.0074335)); this is a broad initial domain, not a general guarantee of sufficiency. D(0) is constrained to 0.001–100 copies/well to encode an assumed low intracellular HBV DNA level at Tet withdrawal. The cap is a modeling assumption, not a measured detection limit. The upper bounds of f and ε are 1 because they are proportions. The selected λ lower bound and r upper bound are each four additional orders beyond their baseline boundaries; the opposite bounds remain fixed.
 
 The two observation standard deviations describe measurement variability; their variances have the priors described below.
 
 ### Estimation and posterior sampling
 
-Point estimates minimize the sum of squared natural-log residuals over the 86 unique fitting means. `fit_multistart()` uses eight starts in the fixed main-analysis domain. The saved computational start and random seed reproduce the adopted optimum in the verified environment. This numerical search does not prove a global optimum.
+Point estimates minimize the sum of squared natural-log residuals over the 86 unique fitting means. `fit_multistart()` uses eight starts in the fixed main-analysis domain. The saved computational start and random seed recover the adopted minimum RSS to numerical precision in the verified environment. This numerical search does not prove a global optimum.
 
 For marker m, the observation model is
 
@@ -216,7 +219,7 @@ Thus this is the log of the arithmetic mean, not the mean of replicate logs. Ind
 
 The Metropolis sampler integrates out the two variances analytically while updating the nine model parameters. It then draws each variance from its conditional inverse-gamma posterior for each retained parameter draw. Proposal coordinates include log(λr), log(r) and log(1−ε), with the required Jacobian. Ten percent of proposals sample log(r) uniformly over its feasible interval at fixed λr. Of the remaining proposals, 15% update a single coordinate and the rest use a multivariate Gaussian random walk. Covariance adaptation is restricted to warmup.
 
-The main analysis has four chains of 1,280,000 iterations, discarding the first half: 2,560,000 joint draws remain. Parameter summaries, correlations and diagnostics use all retained draws. Rank-normalized folded/split R-hat and coda spectral ESS are reported; the screening criteria are R-hat < 1.01 and ESS > 400. These checks do not establish model adequacy or identifiability.
+The main analysis has four chains of 320,000 iterations, discarding the first half: 640,000 joint draws remain. Parameter summaries, correlations and diagnostics use all retained draws. Rank-normalized folded/split R-hat and coda spectral ESS are reported; the screening criteria are R-hat < 1.01 and ESS > 400. These checks do not establish model adequacy or identifiability.
 
 ### Intervals and source contributions
 
@@ -258,14 +261,27 @@ Four CSV files are written to `<output>/profile_likelihood/`: `likelihood_fit_st
 
 The diagnostic reports whether the profile crosses the approximate 95% chi-square cutoff (one degree of freedom; 3.84146) on either side of the numerical optimum. This is a finite-grid, numerical check conditional on the fixed bounds; it does not prove structural identifiability or domain-independent precision. Inspect optimizer status before interpreting a run. The diagnostic never overwrites the adopted RSS fit, posterior, numerical summaries or figures. It is optional and is not part of `all`.
 
+### Optional search-domain sensitivity
+
+```sh
+# Recreate Response Fig. 1 from the compact archived numerical table
+Rscript codes/Range_sensitivity.R figures
+# Repeat the complete 6-by-6 refit grid and four-chain posterior comparisons
+Rscript codes/Range_sensitivity.R all
+```
+
+Only the λ lower bound and r upper bound are relaxed, in one-decade steps 0 through 5. Opposite bounds, other parameter domains, the 86 unique fitting observations and the inference method remain fixed. The minimum natural-log RSS decreases from 77.3003 to 65.7883 and reaches a plateau at step 3. Posterior inspection motivates step 4: at step 3, r's 97.5th percentile (0.1372) remains close to its upper bound (0.14). The same-data posterior median cccDNA half-lives are 5.86, 5.59 and 5.62 days at steps 0, 3 and 4. These are aligned domain comparisons, not a comparison with the historical manuscript estimate.
+
+`results/figure_data/range_sensitivity.csv` contains the RSS grid and posterior summaries. The optional script writes refits, chain draws, diagnostics and PDF/SVG/PNG response figures to a separate output folder. Cached refits and posterior files are reused. Panel b displays steps 0, 3 and 4; the retained step-5 calculations remain available as supporting sensitivity checks. Other parameters and source-contribution estimates are not assumed invariant. Main/SI figure files remain under `figure/`; response artwork is generated on demand.
+
 ### Result objects and reproducibility
 
 `results/main/analysis.rds` contains the adopted `fit`, `data` and `mcmc` objects. `mcmc$chains` contains four matrices on the natural parameter scale, with nine model columns and `sigma_ccc`, `sigma_dna`. `fit$par` and parameter bounds are on the natural-log scale. `fit$rss` is the natural-log RSS. Initial states for exact computational reproduction are stored separately in `data/estimation_starting_states.rds`.
 
-The posterior file is preserved byte for byte, including historical metadata that is not used by the publication workflow. Separate auxiliary-analysis files are omitted. A new `fit` run writes `results/reproduced/results/main/fit.rds`; `mcmc` uses this new fit when supplied through `--results`, or the fit inside the saved `analysis.rds` otherwise. `all` runs only the main analysis. The optional `profile` stage is separate; `all` does not generate profile diagnostics, alternative-domain MCMC or five-year threshold analyses.
+The archived posterior was regenerated in the selected domain. Each chain uses seed 2026120900 + chain number, making the saved 640,000 retained draws exactly reproducible with the archived RSS fit and starting states. Separate auxiliary-analysis posterior files are omitted; one compact range-sensitivity summary table is retained for figure reproduction. A new `fit` run writes `results/reproduced/results/main/fit.rds`; `mcmc` uses this new fit when supplied through `--results`, or the fit inside the saved `analysis.rds` otherwise. `all` runs only the main analysis. The optional `profile` stage is separate; `all` does not generate profile diagnostics, alternative-domain MCMC or five-year threshold analyses.
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.3` restores the original pointwise trajectory-mean convention in Figs. 1/2/S2, with matching Fig. 2b validation predictions. The experimental data, model, bounds, optimized fit, posterior draws, and all credible and predictive interval limits are unchanged. The λ/r likelihood-profile diagnostic added in `v1.0.2` is retained. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.4` adopts the one-sided four-decade expansion of λ’s lower bound and r’s upper bound, and regenerates the posterior, numerical summaries, main/SI figures and dependence checks. The pointwise trajectory-mean convention in Figs. 1/2/S2 and matching Fig. 2b predictions is retained. The experimental data, ODE, treatment schedules and all other parameter bounds are unchanged. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.

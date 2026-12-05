@@ -1,30 +1,26 @@
-# Verification — v1.0.3 — 2026-12-05
+# Verification — v1.0.4 — 2026-12-05
 
-## Original trajectory-mean convention restored
+## Adopted parameter domains
 
-Figs. 1/2/S2 use pointwise arithmetic means of the joint posterior model trajectories on the original copies/well scale. The logarithm is applied for display. These are not trajectories evaluated at mean parameters. Fig. 2b uses the same means at the observation times. The 2.5th/97.5th percentiles defining credible and posterior predictive intervals are unchanged. At day 0, initial-value means and interval bounds use all retained draws.
+Only lambda’s lower bound and r’s upper bound changed: lambda [1.115e7, 1.115e17] copies/well/day and r [1.4e-10, 1.4] day⁻¹. These correspond to four additional one-sided decades from baseline. All other bounds, canonical data, observation-use flags, treatment schedules and model equations are unchanged. D(0) remains [0.001,100]; f and epsilon remain bounded above by one.
 
-Only three numerical tables change: `trajectory_credible_95.csv` gains a `mean` column, while retaining every existing value; `observed_vs_predicted.csv` and `fit_validation_metrics.csv` use the means. The experimental data, observation-use flags, model equations, fixed bounds, optimized fit, all 2,560,000 retained posterior draws, other numerical summaries and all 17 plotting-input tables are unchanged. No refitting or posterior resampling is needed for this change.
+## Posterior and numerical verification
 
-## Validation
+Four 320,000-iteration chains discard the first half, retaining 640,000 joint draws. Exact reproduction of every archived draw was checked with the public MCMC entry point. The maximum rank-normalized folded/split R-hat is 1.003470 and minimum coda ESS is 1840.6.
 
-Pearson correlation, Lin concordance and RMSE are calculated on the log10 scale. The 68 distinct validation observations comprise 35 cccDNA and 33 intracellular HBV DNA means. Posterior predictive coverage remains 33/35 and 33/33, respectively.
+The independent multistart refit recovered RSS 65.7883356483. The optional likelihood profiles cross the approximate 95% threshold on both sides for lambda and r, conditional on the fixed domains; all selected profile points have convergence code zero. This does not prove structural identifiability.
 
-| Marker | n | Pearson R | Lin CCC | RMSE (log10) |
-| --- | ---: | ---: | ---: | ---: |
-| ccc | 35 | 0.983435 | 0.961549 | 0.308135 |
-| dna | 33 | 0.991866 | 0.988243 | 0.183753 |
+## Figure summaries
 
-The residual sums in `fit_validation_metrics.csv` describe the plotted mean trajectories, not the minimized optimization RSS (65.7883356482992).
+Figs.1/2/S2 use pointwise arithmetic means of joint-draw model trajectories on the original scale. Fig.2b uses these same predictions. Credible intervals contain parameter uncertainty; predictive intervals additionally use the jointly inferred marker-specific observation variance. Fig.3 retains posterior-median flux curves with 95% credible bands and posterior-mean fraction bars with ±1 posterior SD.
 
-## Reproduction checks
+| Marker | n | Pearson R | Lin CCC | RMSE log10 | Predictive coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ccc | 35 | 0.983543 | 0.961242 | 0.309766 | 33/35 |
+| dna | 33 | 0.992172 | 0.988306 | 0.183454 | 33/33 |
 
-The `check` command verifies archive hashes, C/R model equivalence, treatment switches, the complete-ETV limit, grid invariance, bounds, canonical data accounting, adopted RSS, and identical Fig. 2a/2b predictions. The `verify` command compares the 10 main numerical CSVs, 17 plotting-input CSVs, and 13 PNGs (40 checks).
+The same-data half-life medians are 5.86, 5.59 and 5.62 days for baseline, three additional decades and the adopted four additional decades.
 
-Only Fig. 1, Fig. 2, Fig. S2 and their affected separate panels change. All other PNGs and SVGs reproduce identically; unrelated PDFs are preserved byte-for-byte. The optional lambda/r profile-likelihood diagnostic from v1.0.2 is unchanged.
+The archived check command verifies 98 hashes, model/data consistency, all parameter bounds, unique observations, RSS and matching Fig.2 predictions. The reproduction verify command compares 40 main/SI tables and PNGs. The optional range-sensitivity table is generated separately by Range_sensitivity.R all and is not a result of the main-posterior summaries command.
 
-## Mean versus median comparison
-
-For the 0.5-day plotting grid from day 2 through day 60 across all eight conditions, mean-to-median differences have a median of 2.57% for cccDNA and 3.88% for intracellular HBV DNA. The maximum differences are 10.46% (0.0432 log10 units) and 19.82% (0.0785 log10 units), respectively. At day 0, the intracellular HBV DNA mean is 8.894 copies/well and the median is 0.319 copies/well; both use all retained draws. This larger relative difference reflects the skewed initial-value posterior. Mean and median columns are both available in the trajectory CSV, allowing direct reproduction of this comparison.
-
-Zenodo archive: https://doi.org/10.5281/zenodo.24850048 (v1.0.3). The main branch adds the assigned DOI after archiving; scientific files are identical to the tagged release.
+The GitHub release is archived through Zenodo under the existing concept DOI https://doi.org/10.5281/zenodo.24816224. The main branch will record the assigned version DOI after archiving.

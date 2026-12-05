@@ -167,6 +167,11 @@ manuscript_report <- function(obj, outdir, day60_ratio) {
   add("HBV_DNA_half_life_median", median(log(2) / s[, "rho"]), "days", "all retained posterior draws")
   add("lambda_r_Pearson_log10", co["lambda", "rr"], "correlation", "all retained posterior draws, log10 scale")
   add("lambda_r_max_abs_Pearson_with_others_log10", max(abs(co[c("lambda", "rr"), other])), "correlation", "all retained posterior draws, log10 scale")
+  # Conditional half-life summaries used to assess the lambda/r compensation.
+  r_group <- cut(s[, "rr"], quantile(s[, "rr"], seq(0, 1, .25)), include.lowest = TRUE, labels = FALSE)
+  conditional_half_life <- tapply(log(2) / s[, "dx"], r_group, median)
+  add("r_quartile_cccDNA_half_life_median_min", min(conditional_half_life), "days", "all retained draws; quartiles of r")
+  add("r_quartile_cccDNA_half_life_median_max", max(conditional_half_life), "days", "all retained draws; quartiles of r")
   add("cccDNA_source_fraction_day50_median", fraction$median, "fraction", "2000 joint draws; Fig. 3")
   add("ETV_cccDNA_after_365_days_median", etv$median[etv$time == 395], "copies/well", "1000 joint draws; Fig. S4")
   add("ETV0_vs_untreated_cccDNA_day60_log10_reduction", -log10(day60_ratio), "log10 units", "negative log10 of median ratio; 1000 joint draws")
