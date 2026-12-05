@@ -23,4 +23,4 @@ The same-data half-life medians are 5.86, 5.59 and 5.62 days for baseline, three
 
 The archived check command verifies 98 hashes, model/data consistency, all parameter bounds, unique observations, RSS and matching Fig.2 predictions. The reproduction verify command compares 40 main/SI tables and PNGs. The optional range-sensitivity table is generated separately by Range_sensitivity.R all and is not a result of the main-posterior summaries command.
 
-The GitHub release is archived through Zenodo under the existing concept DOI https://doi.org/10.5281/zenodo.24816224. The main branch will record the assigned version DOI after archiving.
+GitHub release v1.0.4 is archived at https://doi.org/10.5281/zenodo.24850567 (concept DOI: https://doi.org/10.5281/zenodo.24816224). The main branch records the assigned version DOI; the release archive retains the concept DOI available when it was created.
