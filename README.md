@@ -2,7 +2,7 @@
 
 Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Archived analysis: **v1.0.5** · [Zenodo DOI: 10.5281/zenodo.24850690](https://doi.org/10.5281/zenodo.24850690) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.5)
+Archived analysis: **v1.0.0** · [Zenodo DOI: 10.5281/zenodo.24850773](https://doi.org/10.5281/zenodo.24850773) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.0)
 
 ```text
 codes/     15 code files; no subfolders
@@ -284,6 +284,6 @@ The archived posterior was regenerated in the selected domain. Each chain uses s
 
 ## Source and release
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.5` restores posterior-mean reporting in Table 1, source curves and associated text, and computes reported half-lives from the mean rates as in the original manuscript. The selected one-sided four-decade domains, optimized fit, posterior draws, experimental data, ODE, treatment schedules and interval limits are unchanged from v1.0.4. Figs. 1/2/S2 retain their posterior-mean trajectories and matching Fig. 2b predictions. Use the tagged release or its Zenodo archive to retrieve that exact version. `CITATION.cff` records the confirmed author order and citation metadata. The current main branch records the DOI assigned after the tagged release was archived.
+Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.0` uses posterior means in Table 1 and for model trajectory summaries. Reported half-lives are calculated from the mean rates as in the original manuscript. The selected parameter domains, data, model equations, treatment schedules and interval definitions are documented above. Use the tagged release or its Zenodo archive to retrieve this exact version. `CITATION.cff` records the confirmed author order, version and archive DOI.
 
 Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.

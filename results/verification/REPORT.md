@@ -1,4 +1,4 @@
-# Verification — v1.0.5 — 2026-12-05
+# Verification — v1.0.0 — 2026-12-05
 
 ## Adopted parameter domains
 
@@ -23,8 +23,8 @@ The same-data half-lives calculated as ln(2) divided by the posterior mean degra
 
 The archived check command verifies 98 hashes, model/data consistency, all parameter bounds, unique observations, RSS and matching Fig.2 predictions. The reproduction verify command compares 40 main/SI tables and PNGs. The optional range-sensitivity table is generated separately by Range_sensitivity.R all and is not a result of the main-posterior summaries command.
 
-GitHub release v1.0.5 is archived at https://doi.org/10.5281/zenodo.24850690 (concept DOI: https://doi.org/10.5281/zenodo.24816224). The main branch records the assigned version DOI; the release archive retains the concept DOI available when it was created.
+GitHub release v1.0.0 is archived at https://doi.org/10.5281/zenodo.24850773 (concept DOI: https://doi.org/10.5281/zenodo.24816224). The version DOI is recorded in both the tagged archive and citation metadata.
 
 ## Original reporting convention
 
-Table 1 uses posterior means. Reported half-lives are ln(2)/mean(rate), matching the original manuscript definition, rather than mean(ln(2)/rate). The posterior file and all interval limits are unchanged from v1.0.4. Numerical reports, curves and captions were regenerated with this convention.
+Table 1 uses posterior means. Reported half-lives are ln(2)/mean(rate), matching the original manuscript definition, rather than mean(ln(2)/rate). Numerical reports, curves and captions use this convention. Diagnostic median reference lines are explicitly labeled as such.
