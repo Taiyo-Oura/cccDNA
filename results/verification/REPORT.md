@@ -1,6 +1,6 @@
-# Verification of official v1.0.0 — 9 December 2026
+# Verification — v1.0.0 — 9 December 2026
 
-This release is the numerical reference for the final manuscript analysis. The adopted experimental data, posterior samples, numerical tables and main/SI figure exports were preserved. The manuscript summary table was regenerated from the same adopted posterior.
+This report documents verification of the experimental data, posterior samples, numerical tables and main/SI figure exports included in v1.0.0.
 
 ## Inference and data
 

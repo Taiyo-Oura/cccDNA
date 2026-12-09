@@ -2,7 +2,7 @@
 
 Code, experimental data, saved posterior draws and figures for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-**Version 1.0.0 — 9 December 2026** · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.0) · [Zenodo archive, all versions](https://doi.org/10.5281/zenodo.24816224)
+**Version 1.0.0 — 9 December 2026** · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.0) · [Zenodo archive](https://doi.org/10.5281/zenodo.24994827)
 
 ```text
 codes/     Figure-specific R scripts, model, estimation and verification
@@ -207,4 +207,4 @@ R packages: deSolve, readxl, coda, HDInterval, ragg and digest. Model checks/est
 
 ## Citation and licence
 
-The author order is recorded in `CITATION.cff`. Please cite the version used for your analysis. This is the official v1.0.0 release of the final manuscript analysis. Earlier development snapshots are not the official numerical reference. The MIT licence is retained in `LICENSE`.
+The author order is recorded in `CITATION.cff`. Please cite the version used for your analysis. The MIT licence is retained in `LICENSE`.
