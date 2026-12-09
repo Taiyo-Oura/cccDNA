@@ -9,8 +9,7 @@ initial <- c(
   f = .0877, alpha = 1, rho = .1, rr = 1.4e-7
 )
 seed <- 20260930L
-# Independent inverse-gamma priors on the two natural-log observation variances.
-variance_prior <- c(shape = 2, scale = .5)
+# Independent marker-specific observation variances use IG(shape=2, scale=0.5).
 shared_observation_map_file <- "data/shared_observations.csv"
 # Expand only lambda's lower bound and r's upper bound from the baseline.
 # Four additional decades give lambda=[1.115e7,1.115e17], r=[1.4e-10,1.4].
@@ -277,8 +276,9 @@ q_bounds <- function(bounds) {
   hi[4] <- log1p(-exp(bounds$lower[4]))
   list(lower = lo, upper = hi)
 }
-run_mcmc <- function(objective, d, bounds, start, niter, burn, nchains = 4, initial_states = NULL, global_r_probability = 0) {
+run_mcmc <- function(objective, d, bounds, start, niter, burn, nchains = 4, initial_states = NULL, global_r_probability = 0, variance_prior = c(shape = 2, scale = .5)) {
   stopifnot(global_r_probability >= 0, global_r_probability < 1)
+  stopifnot(identical(names(variance_prior), c("shape", "scale")), all(is.finite(variance_prior)), all(variance_prior > 0))
   a <- variance_prior["shape"]
   b <- variance_prior["scale"]
   n <- table(factor(d$marker, levels = c("ccc", "dna")))
@@ -314,6 +314,7 @@ run_mcmc <- function(objective, d, bounds, start, niter, burn, nchains = 4, init
     covariance <- diag(sd0^2)
     L <- chol(covariance)
     scale <- 1
+    cov_n <- 0L; cov_mean <- numeric(9); cov_M2 <- matrix(0, 9, 9)
     for (i in seq_len(niter)) {
       # 15% coordinate updates retain movement along weakly informed directions.
       candidate <- q
@@ -339,9 +340,20 @@ run_mcmc <- function(objective, d, bounds, start, niter, burn, nchains = 4, init
         if (i > burn) postaccepted <- postaccepted + 1L
       }
       z[i, ] <- q
-      if (i <= burn && i >= 500 && i %% 100 == 0) {
-        covariance <- (2.38^2 / 9) * (cov(z[seq_len(i), , drop = FALSE]) + diag(1e-8, 9))
-        L <- chol(covariance)
+      if (i <= burn && i %% 100 == 0) {
+        # Blockwise stable covariance equals cov(z[1:i, ]), without repeatedly
+        # rescanning the entire warmup. Adaptation still stops at warmup.
+        block <- z[(i - 99L):i, , drop = FALSE]
+        bm <- colMeans(block)
+        centered <- sweep(block, 2, bm)
+        delta <- bm - cov_mean
+        cov_M2 <- cov_M2 + crossprod(centered) + tcrossprod(delta) * cov_n * 100 / (cov_n + 100)
+        cov_mean <- cov_mean + delta * 100 / (cov_n + 100)
+        cov_n <- cov_n + 100L
+        if (i >= 500) {
+          covariance <- (2.38^2 / 9) * (cov_M2 / (cov_n - 1) + diag(1e-8, 9))
+          L <- chol(covariance)
+        }
       }
       if (i %% 10000 == 0) message("chain ", ch, ": ", i, "/", niter)
     }

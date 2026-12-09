@@ -7,7 +7,7 @@ setwd(root)
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args) || "--help" %in% args) {
   cat("Usage: Rscript codes/Run_analysis.R STAGE [options]\n",
-    "Stages: setup, check, figures, summaries, verify, fit, mcmc, profile, all\n",
+    "Stages: setup, check, figures, summaries, verify, fit, mcmc, all\n",
     "  --results PATH     Input result directory (default: results)\n",
     "  --output PATH      New outputs (default: results/reproduced)\n",
     "  --font FAMILY      Installed font (default: Arial)\n",
@@ -18,7 +18,7 @@ if (!length(args) || "--help" %in% args) {
   quit(save = "no")
 }
 stage <- args[1]
-stopifnot(stage %in% c("setup", "check", "figures", "summaries", "verify", "fit", "mcmc", "profile", "all"))
+stopifnot(stage %in% c("setup", "check", "figures", "summaries", "verify", "fit", "mcmc", "all"))
 flags <- c("--results", "--output", "--font", "--workers", "--iterations")
 if (length(args) > 1) {
   if (length(args) %% 2 != 1 || any(!args[seq(2, length(args), by = 2)] %in% flags)) stop("Use flag/value pairs. See --help.")
@@ -83,7 +83,7 @@ estimate_and_report <- function(stage, root, input) {
   }
 
   if (stage == "mcmc") {
-    niter <- as.integer(Sys.getenv("CCCDNA_ITER", "320000"))
+    niter <- as.integer(Sys.getenv("CCCDNA_ITER", "1280000"))
     workers <- as.integer(Sys.getenv("CCCDNA_WORKERS", "4"))
     stopifnot(niter >= 2000, workers >= 1, workers <= 4)
     # A new fit takes precedence; otherwise use the fit stored with the archived posterior.
@@ -94,16 +94,18 @@ estimate_and_report <- function(stage, root, input) {
     objective <- make_objective(d)
     fit <- obj$fit
     b <- fit$bounds
+    variance_prior <- c(shape = 2, scale = .5)
     out <- file.path(root, "main")
     dir.create(out, recursive = TRUE, showWarnings = FALSE)
-    starts <- lapply(initialization$posterior_starts, function(s) pmin(pmax(s, b$lower + 1e-6), b$upper - 1e-6))
-    starts[[1]] <- pmin(pmax(fit$par, b$lower + 1e-6), b$upper - 1e-6)
+    starts <- lapply(initialization$posterior_starts, function(s) pmin(pmax(s, b$lower + 1e-5), b$upper - 1e-5))
+    starts[[1]] <- fit$par
     one_chain <- function(ch) {
       # Each chain has its own deterministic seed, independent of worker count.
-      set.seed(2026120900L + ch)
+      set.seed(2026121000L + ch)
       run_mcmc(objective, d, b, fit$par, niter, floor(niter / 2),
         nchains = 1,
-        initial_states = list(starts[[ch]]), global_r_probability = .1
+        initial_states = list(starts[[ch]]), global_r_probability = .1,
+        variance_prior = variance_prior
       )
     }
     # Serial execution also works on Windows, where fork-based parallelism is unavailable.
@@ -119,7 +121,8 @@ estimate_and_report <- function(stage, root, input) {
     m$initial_states <- lapply(chains, function(x) x$initial_states[[1]])
     ans <- list(
       fit = fit,
-      data = obj$data, mcmc = m, settings = list(mode = "one_sided_4", chain_seed_base = 2026120900L,
+      data = obj$data, mcmc = m, settings = list(mode = "one_sided_4", variance_prior = variance_prior,
+        error_model = "independent marker-specific normal errors of log replicate means", chain_seeds = 2026121000L + 1:4,
         lambda_lower_decades = 4L, r_upper_decades = 4L, iterations = niter)
     )
     saveRDS(ans, file.path(out, "analysis.rds"))
@@ -138,9 +141,9 @@ estimate_and_report <- function(stage, root, input) {
     if (normalizePath(original) != normalizePath(destination, mustWork = FALSE)) {
       stopifnot(file.copy(original, destination, overwrite = TRUE))
     }
-    post <- posterior_reports(obj$mcmc, obj$fit, obj$data, out, ndraw = 2000)
+    post <- posterior_reports(obj$mcmc, obj$fit, obj$data, out, ndraw = 20000)
     validation_report(obj$data, out, post)
-    ratio <- etv_report(obj, out, ndraw = 1000)
+    ratio <- etv_report(obj, out, ndraw = 20000)
     manuscript_report(obj, out, ratio)
   }
 }
@@ -177,9 +180,4 @@ if (stage %in% c("figures", "all")) {
   }
 }
 if (stage == "verify") check_reproduction(output)
-if (stage == "profile") {
-  compile_model()
-  source("codes/Profile_likelihood.R")
-  profile_likelihood_report(source_results, file.path(output, "profile_likelihood"))
-}
 message("Completed ", stage, ". New outputs: ", output)

@@ -1,30 +1,30 @@
-# Verification — v1.0.0 — 2026-12-05
+# Verification of official v1.0.0 — 9 December 2026
 
-## Adopted parameter domains
+This release is the numerical reference for the final manuscript analysis. The adopted experimental data, posterior samples, numerical tables and main/SI figure exports were preserved. The manuscript summary table was regenerated from the same adopted posterior.
 
-Only lambda’s lower bound and r’s upper bound changed: lambda [1.115e7, 1.115e17] copies/well/day and r [1.4e-10, 1.4] day⁻¹. These correspond to four additional one-sided decades from baseline. All other bounds, canonical data, observation-use flags, treatment schedules and model equations are unchanged. D(0) remains [0.001,100]; f and epsilon remain bounded above by one.
+## Inference and data
 
-## Posterior and numerical verification
+- Separate unknown observation variances for cccDNA and intracellular HBV DNA, each with inverse-gamma(shape 2, scale 0.5) prior. Model parameters and initial values have independent bounded log-uniform priors.
+- Four chains of 1,280,000 iterations; the first half of each discarded. The archive contains 2,560,000 joint parameter/observation-SD draws.
+- All 11 sampled quantities pass R-hat <1.01 and ESS >400: maximum rank-normalized folded/split R-hat 1.000652; minimum coda spectral ESS 7,260.
+- 86 distinct fitting means and 68 distinct validation means. Shared observations are counted once. Workbook drug annotations agree with the model schedules.
+- Minimum natural-log RSS: 65.7883356483. Only the lower lambda bound and upper r bound differ from their baseline domains, by four decades.
 
-Four 320,000-iteration chains discard the first half, retaining 640,000 joint draws. Exact reproduction of every archived draw was checked with the public MCMC entry point. The maximum rank-normalized folded/split R-hat is 1.003470 and minimum coda ESS is 1840.6.
+## Reproduction performed for this release
 
-The independent multistart refit recovered RSS 65.7883356483. The optional likelihood profiles cross the approximate 95% threshold on both sides for lambda and r, conditional on the fixed domains; all selected profile points have convergence code zero. This does not prove structural identifiability.
+1. Re-ran all four full-length MCMC chains through the publication entry point with the saved least-squares fit and documented starts/seeds. Every retained parameter and observation-SD draw was identical to the adopted archive (R `identical` for the complete chain list).
+2. Regenerated numerical summaries from the archived posterior and recreated Figs. 1–3, S1–S5 and separate panels with the publication scripts.
+3. Passed 40 reproduction checks: 27 numerical CSV tables within relative tolerance 1e-11 / absolute tolerance 1e-12, and all 13 PNG exports byte-for-byte. PDF and SVG exports were also generated.
+4. Passed C/R ODE equivalence, treatment switching, complete ETV suppression, output-mesh/tolerance invariance, parameter-bound, data-identity, posterior-structure and RSS checks.
+5. Confirmed that Fig. 2a and Fig. 2b use the same posterior mean predictions.
+6. Recreated the optional domain-sensitivity response figure from the archived compact sensitivity table. Optional sensitivity scripts are supplied separately from the main/SI artwork; full auxiliary chains are not bundled.
 
-## Figure summaries
+These checks establish reproducibility of this implementation and its adopted outputs, not model adequacy or structural identifiability. Exact PNG and Monte Carlo reproduction can depend on the recorded runtime and fonts.
 
-Figs.1/2/S2 use pointwise arithmetic means of joint-draw model trajectories on the original scale. Fig.2b uses these same predictions. Credible intervals contain parameter uncertainty; predictive intervals additionally use the jointly inferred marker-specific observation variance. Fig.3 retains posterior-mean flux curves with 95% credible bands and posterior-mean fraction bars with ±1 posterior SD.
+## Reporting conventions
 
-| Marker | n | Pearson R | Lin CCC | RMSE log10 | Predictive coverage |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| ccc | 35 | 0.983543 | 0.961242 | 0.309766 | 33/35 |
-| dna | 33 | 0.992172 | 0.988306 | 0.183454 | 33/33 |
+Parameters and draw-specific half-lives: posterior medians and equal-tailed 95% credible intervals. Trajectory center lines: pointwise posterior means. Fig. 3 contribution bars: means ±1 posterior SD. Its production-flux bands: 95% credible intervals. Posterior predictive intervals use the marker-specific observation variance from the corresponding joint draw.
 
-The same-data half-lives calculated as ln(2) divided by the posterior mean degradation rate are 5.46, 5.11 and 5.09 days for baseline, three additional decades and the adopted four additional decades.
+The archived Fig. 3 day-50 mean contribution is 27.6654% (posterior SD 21.5200 percentage points), based on the same deterministic 20,000-draw subset as the figure. Median cccDNA and intracellular HBV DNA half-lives are 5.61309 and 9.54947 days, respectively.
 
-The archived check command verifies 98 hashes, model/data consistency, all parameter bounds, unique observations, RSS and matching Fig.2 predictions. The reproduction verify command compares 40 main/SI tables and PNGs. The optional range-sensitivity table is generated separately by Range_sensitivity.R all and is not a result of the main-posterior summaries command.
-
-GitHub release v1.0.0 is archived at https://doi.org/10.5281/zenodo.24850773 (concept DOI: https://doi.org/10.5281/zenodo.24816224). The version DOI is recorded in both the tagged archive and citation metadata.
-
-## Original reporting convention
-
-Table 1 uses posterior means. Reported half-lives are ln(2)/mean(rate), matching the original manuscript definition, rather than mean(ln(2)/rate). Numerical reports, curves and captions use this convention. Diagnostic median reference lines are explicitly labeled as such.
+`SHA256SUMS.txt` covers every distributed file except itself. `Run_analysis.R check` verifies these hashes and the model/data/posterior checks. `verify` checks regenerated outputs. See README.md for commands and runtime requirements.

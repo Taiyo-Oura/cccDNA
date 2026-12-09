@@ -4,7 +4,7 @@
 # 1. Parameter, trajectory and validation summaries
 # ------------------------------------------------------------------------
 write_csv <- function(x, name, outdir) write.csv(x, file.path(outdir, paste0(name, ".csv")), row.names = FALSE)
-posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
+posterior_reports <- function(m, fit, d, outdir, ndraw = 20000) {
   samples <- do.call(rbind, m$chains)
   diagnostics <- mcmc_diagnostics(m)
   write_csv(diagnostics, "mcmc_diagnostics", outdir)
@@ -27,14 +27,21 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
   times <- sort(unique(c(seq(0, 60, .5), d$time)))
   grid <- expand.grid(time = times, marker = c("ccc", "dna"), condition = 1:8, stringsAsFactors = FALSE)
   set.seed(seed + 32)
-  draws <- samples[sample.int(nrow(samples), min(ndraw, nrow(samples))), , drop = FALSE]
+  # Balance the same 20,000 joint draws across chains for Figs. 1, 2 and 3.
+  per_chain <- floor(min(ndraw, nrow(samples)) / length(m$chains))
+  draw_indices <- lapply(m$chains, function(x) sample.int(nrow(x), per_chain))
+  draws <- do.call(rbind, lapply(seq_along(m$chains), function(ch) m$chains[[ch]][draw_indices[[ch]], , drop = FALSE]))
+  saveRDS(draw_indices, file.path(outdir, 'trajectory_draw_indices.rds'))
   trajectories <- matrix(NA_real_, nrow(draws), nrow(grid))
   predictive <- trajectories
   for (i in seq_len(nrow(draws))) {
     pred <- predict_rows(setNames(draws[i, parameter_names], parameter_names), grid)
     trajectories[i, ] <- pred
-    sig <- ifelse(grid$marker == "ccc", draws[i, "sigma_ccc"], draws[i, "sigma_dna"])
-    predictive[i, ] <- exp(log(pred) + rnorm(nrow(grid), 0, sig))
+    # Pair each trajectory with its conditional marker-specific variance draw.
+    # This integrates variance uncertainty as well as parameter uncertainty.
+    stopifnot(all(c("sigma_ccc", "sigma_dna") %in% colnames(draws)))
+    noise_sd <- draws[i, paste0("sigma_", grid$marker)]
+    predictive[i, ] <- exp(log(pred) + rnorm(nrow(grid), 0, noise_sd))
   }
   for (type in c("credible", "predictive")) {
     values <- if (type == "credible") trajectories else predictive
@@ -43,9 +50,8 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
     z$role <- ifelse(z$condition <= 4, "Fitting: Conditions 1-4", "Validation: Conditions 5-8")
     z$status <- label
     if (type == "credible") {
-      # Average trajectories on the original copies/well scale, then plot on
-      # the logarithmic axis, as in the original Fig. 1/2 implementation.
-      # This is not a trajectory evaluated at posterior-mean parameters.
+      # Curves use the arithmetic posterior mean on the original scale.
+      # Medians are also retained for comparison; intervals remain quantiles.
       z$mean <- colMeans(values)
       for (marker in c("ccc", "dna")) {
         initial_parameter <- if (marker == "ccc") "x0" else "y0"
@@ -67,7 +73,7 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
   cccflux <- contrib
   for (i in seq_len(nrow(draws))) {
     p <- setNames(draws[i, parameter_names], parameter_names)
-    z <- simulate_model(p, t3)
+    z <- simulate_model(p, t3, 1L)
     integrated[i, ] <- p["lambda"] * (-expm1(-p["rr"] * t3))
     cccflux[i, ] <- p["alpha"] * z[, "ccc1"]
     contrib[i, ] <- cccflux[i, ] / (cccflux[i, ] + integrated[i, ])
@@ -88,8 +94,8 @@ posterior_reports <- function(m, fit, d, outdir, ndraw = 2000) {
   invisible(list(summary = summary, diagnostics = diagnostics, credible = credible, pi = pi, ok = ok))
 }
 # Compare observations with the same pointwise posterior means drawn in
-# Figs. 1/2a/S2. These are means of trajectories on the original scale, not
-# a trajectory evaluated at mean parameters. Use distinct observations only.
+# Figs. 1/2a/S2. Each trajectory uses a joint posterior draw; the plotted line
+# is not obtained by substituting marginal parameter means into the ODE.
 validation_report <- function(d, outdir, posterior) {
   obs <- d
   key <- function(x) paste(x$condition, x$marker, x$time)
@@ -126,8 +132,8 @@ validation_report <- function(d, outdir, posterior) {
 }
 
 # Fig. S4 and the day-60 treatment contrast reported in the main text.
-# Use the same 1,000 joint draws as the adopted analysis (seed + 91).
-etv_report <- function(obj, outdir, ndraw = 1000) {
+# Long-term predictions use 20,000 joint draws (seed + 91).
+etv_report <- function(obj, outdir, ndraw = 20000) {
   samples <- do.call(rbind, obj$mcmc$chains)
   set.seed(seed + 91)
   draws <- samples[sample.int(nrow(samples), min(ndraw, nrow(samples))), , drop = FALSE]
@@ -145,37 +151,38 @@ etv_report <- function(obj, outdir, ndraw = 1000) {
     cbind(grid, lower = q[, 1], median = q[, 2], upper = q[, 3], mean = colMeans(trajectory)),
     "ETV_one_year_trajectory", outdir
   )
-  invisible(mean(day60_ratio))
+  invisible(list(mean = mean(day60_ratio), median = median(day60_ratio)))
 }
 
-# Values explicitly reported in the main text, beyond Table 1.
-# The basis column distinguishes full-posterior summaries from trajectory subsets.
-manuscript_report <- function(obj, outdir, day60_ratio) {
+
+# Manuscript values use the same posterior and plotted means as the figures.
+manuscript_report <- function(obj, outdir, unused = NULL) {
   s <- do.call(rbind, obj$mcmc$chains)
   co <- cor(log10(s[, parameter_names]))
   other <- setdiff(parameter_names, c("lambda", "rr"))
   flux <- read.csv(file.path(outdir, "Fig3_source_flux_and_fraction.csv"))
   fraction <- subset(flux, time == 50 & quantity == "cccDNA fraction")
   etv <- read.csv(file.path(outdir, "ETV_one_year_trajectory.csv"))
+  trajectory <- read.csv(file.path(outdir, "trajectory_credible_95.csv"))
+  z <- subset(trajectory, marker == "ccc" & time == 60)
+  ratio <- z$mean[z$condition == 2] / z$mean[z$condition == 1]
   rows <- list()
   add <- function(quantity, value, unit, basis) {
-    rows[[length(rows) + 1L]] <<- data.frame(quantity, value, unit, basis)
+    rows[[length(rows)+1L]] <<- data.frame(quantity, value, unit, basis)
   }
   add("unique_fitting_means", sum(obj$data$use_for_fit), "observations", "shared measurements counted once")
   add("unique_validation_means", sum(obj$data$use_for_validation), "observations", "excludes observations used for fitting")
-  # Original manuscript convention: transform the posterior mean rate.
-  # This plug-in estimate is NOT the posterior mean of individual half-lives.
-  add("cccDNA_half_life_at_mean_rate", log(2) / mean(s[, "dx"]), "days", "ln(2) / posterior mean d; all retained draws")
-  add("HBV_DNA_half_life_at_mean_rate", log(2) / mean(s[, "rho"]), "days", "ln(2) / posterior mean rho; all retained draws")
-  add("lambda_r_Pearson_log10", co["lambda", "rr"], "correlation", "all retained posterior draws, log10 scale")
-  add("lambda_r_max_abs_Pearson_with_others_log10", max(abs(co[c("lambda", "rr"), other])), "correlation", "all retained posterior draws, log10 scale")
-  # Conditional half-life summaries used to assess the lambda/r compensation.
-  r_group <- cut(s[, "rr"], quantile(s[, "rr"], seq(0, 1, .25)), include.lowest = TRUE, labels = FALSE)
-  conditional_half_life <- tapply(s[, "dx"], r_group, function(d) log(2) / mean(d))
-  add("r_quartile_cccDNA_half_life_at_mean_rate_min", min(conditional_half_life), "days", "ln(2) / group mean d; all retained draws; quartiles of r")
-  add("r_quartile_cccDNA_half_life_at_mean_rate_max", max(conditional_half_life), "days", "ln(2) / group mean d; all retained draws; quartiles of r")
-  add("cccDNA_source_fraction_day50_mean", fraction$mean, "fraction", "2000 joint draws; Fig. 3")
-  add("ETV_cccDNA_after_365_days_mean", etv$mean[etv$time == 395], "copies/well", "1000 joint draws; Fig. S4")
-  add("ETV0_vs_untreated_cccDNA_day60_log10_reduction", -log10(day60_ratio), "log10 units", "negative log10 of mean within-draw ratio; 1000 joint draws")
-  write_csv(do.call(rbind, rows), "manuscript_summary", outdir)
+  add("cccDNA_half_life_median", median(log(2)/s[,"dx"]), "days", "median of draw-specific half-lives; all retained draws")
+  add("HBV_DNA_half_life_median", median(log(2)/s[,"rho"]), "days", "median of draw-specific half-lives; all retained draws")
+  add("lambda_r_Pearson_log10", co["lambda","rr"], "correlation", "all retained draws; log10 scale")
+  add("lambda_r_max_abs_Pearson_with_others_log10", max(abs(co[c("lambda","rr"),other])), "correlation", "all retained draws; log10 scale")
+  group <- cut(s[,"rr"],quantile(s[,"rr"],seq(0,1,.25)),include.lowest=TRUE,labels=FALSE)
+  h <- tapply(log(2)/s[,"dx"],group,median)
+  add("r_quartile_cccDNA_half_life_median_min",min(h),"days","r quartiles; all retained draws")
+  add("r_quartile_cccDNA_half_life_median_max",max(h),"days","r quartiles; all retained draws")
+  add("cccDNA_source_fraction_day50_mean",fraction$mean,"fraction","20000 chain-balanced joint draws; Fig. 3")
+  add("cccDNA_source_fraction_day50_SD",fraction$sd,"fraction","20000 chain-balanced joint draws; Fig. 3")
+  add("ETV_cccDNA_after_365_days_mean",etv$mean[etv$time==395],"copies/well","20000 joint draws; Fig. S4")
+  add("ETV0_vs_untreated_cccDNA_day60_log10_reduction",-log10(ratio),"log10 units","ratio of plotted posterior mean trajectories; Figs. 1/2")
+  write_csv(do.call(rbind,rows),"manuscript_summary",outdir)
 }

@@ -71,7 +71,9 @@ trajectory_panel <- function(k) {
 
 schedule_panel <- function() {
   f <- canvas(1498, 672, "top")
-  X <- function(t) 270 + 1206 * t / 60
+  # Leave room beyond day 60 so the final symbols sit inside the treatment bands.
+  X <- function(t) 270 + 1176 * t / 60
+  band_end <- 1476
   pink <- "#EDB0E9"
   gray <- "#EAEAEA"
   row_height <- 56.4
@@ -82,19 +84,22 @@ schedule_panel <- function() {
     for (j in seq_len(length(cuts) - 1)) {
       start <- cuts[j]
       end <- cuts[j + 1]
+      # Treatment continues beyond the last sampled day; extend its display
+      # through the right-hand padding without moving any sampling time.
+      right <- if (end == 60) band_end else X(end)
       etv <- start >= schedule$ETV[k]
       tet <- start >= schedule$Tet[k]
       if (etv && tet) {
-        rect_at(f, X(start), y - row_height / 2, X(end) - X(start), row_height / 2, pink)
-        rect_at(f, X(start), y, X(end) - X(start), row_height / 2, gray)
-      } else if (etv || tet) rect_at(f, X(start), y - row_height / 2, X(end) - X(start), row_height, if (etv) pink else gray)
+        rect_at(f, X(start), y - row_height / 2, right - X(start), row_height / 2, pink)
+        rect_at(f, X(start), y, right - X(start), row_height / 2, gray)
+      } else if (etv || tet) rect_at(f, X(start), y - row_height / 2, right - X(start), row_height, if (etv) pink else gray)
     }
     points_at(f, X(0:60), rep(y, 61), 2, "#AEAEAE")
     times <- sort(unique(observed$time[observed$condition == k]))
     points_at(f, X(times), rep(y, length(times)), 7.8, "black")
     text_at(f, 110, y + 9, paste("Condition", k), 25, bold = TRUE)
   }
-  line_at(f, c(270, 1480), c(572, 572), "black", 5, arrow = 18)
+  line_at(f, c(X(0), band_end + 4), c(572, 572), "black", 5, arrow = 18)
   for (t in seq(0, 60, 5)) text_at(f, X(t), 609, as.character(t), 22, "centre")
   text_at(f, 860, 651, "Days after Tet withdrawal", 25, "centre", bold = TRUE)
   for (g in 0:1) {

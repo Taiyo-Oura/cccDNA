@@ -1,14 +1,14 @@
 # HBV cccDNA dynamics
 
-Code, data and results for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
+Code, experimental data, saved posterior draws and figures for **Quantification of hepatitis B virus replication dynamics in a tetracycline-off inducible cell model**.
 
-Archived analysis: **v1.0.0** · [Zenodo DOI: 10.5281/zenodo.24850773](https://doi.org/10.5281/zenodo.24850773) · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.0)
+**Version 1.0.0 — 9 December 2026** · [GitHub release](https://github.com/Taiyo-Oura/cccDNA/releases/tag/v1.0.0) · [Zenodo archive, all versions](https://doi.org/10.5281/zenodo.24816224)
 
 ```text
-codes/     15 code files; no subfolders
-data/      Experimental data, treatment schedules and estimation starts
-results/   Main posterior, manuscript/SI inputs and reproducibility records
-figure/    Main figures, supplementary figures and separate panels
+codes/     Figure-specific R scripts, model, estimation and verification
+data/      Replicate workbooks, treatment schedules, shared observations and starts
+results/   Adopted posterior and the numerical inputs needed for reproduction
+figure/    Figs. 1–3, S1–S5 and separate panels in PDF, SVG and PNG
 ```
 
 ## Quick start
@@ -21,31 +21,41 @@ Rscript codes/Run_analysis.R check
 Rscript codes/Run_analysis.R figures
 ```
 
-New outputs go to `results/reproduced/`. The archived scientific data, posterior draws and main/SI figures are retained. All figures are drawn directly in R, without Python or layout assets. An installed Arial font matches the distributed artwork. The R schematic follows the adopted design but is not a pixel-identical copy of the earlier artwork.
+New outputs go to `results/reproduced/`. The distributed data, posterior and figures are retained. All figures are drawn directly in R; no Python or layout assets are required. An installed Arial font matches the supplied artwork. Combined Fig. 1/2 include panel letters; separate panels omit them.
 
-## Code files and figures
+To regenerate numerical reports from the saved posterior and verify the results:
 
-Each figure script reads its numerical inputs, draws the panels and exports PDF, SVG and PNG. Colors, axis ranges and layout are defined in the code.
+```sh
+Rscript codes/Run_analysis.R summaries
+Rscript codes/Run_analysis.R figures --results results/reproduced/results
+Rscript codes/Run_analysis.R verify
+```
 
-| File in `codes/` | Purpose / output |
+The check compares numerical tables and all 13 PNG exports. Numerical tolerance is relative 1e-11 / absolute 1e-12; identical PNGs require matching graphics versions and fonts. Vector PDF/SVG exports are also generated. The scripts read the numerical tables, never the distributed images.
+
+## Code files
+
+`codes/` has 15 files and no subfolders.
+
+| File | Purpose |
 | --- | --- |
-| `Fig1and2_fitting_validation.R` | Fig. 1/2: schedules, model schematic, fitting and validation; also exports Fig1a/b/c and Fig2a/b |
-| `Fig3_source_contributions.R` | Fig. 3: source-specific HBV DNA production and cccDNA contribution |
-| `FigS1_experimental_data.R` | Fig. S1: three replicate measurements per condition |
+| `Fig1and2_fitting_validation.R` | Figs. 1/2: schedules, schematic, fitting and validation; separate Fig1a/b/c and Fig2a/b |
+| `Fig3_source_contributions.R` | Fig. 3: source-specific production fluxes and cccDNA contribution |
+| `FigS1_experimental_data.R` | Fig. S1: measurements from triplicate wells |
 | `FigS2_predictive_intervals.R` | Fig. S2: credible and posterior predictive intervals |
-| `FigS3_parameter_pairs.R` | Fig. S3: parameter pairs colored by r percentile |
-| `FigS4_ETV_simulation.R` | Fig. S4: one-year ETV simulation |
-| `FigS5_parameter_distributions.R` | Fig. S5: seven dynamic-parameter marginal distributions |
-| `Run_analysis.R` | Setup and workflow: checks, figures, numerical reports, optimization and MCMC |
-| `Model_functions.R` | Initial values, bounds, model interface, data preparation, optimization and posterior sampling |
-| `Model_equations.c` | Piecewise ODE propagation and derivative implementation |
-| `Posterior_functions.R` | Numerical reports, intervals, validation, source contributions and manuscript values |
-| `Figure_functions.R` | Shared R drawing/export functions and posterior plot-data export |
-| `Range_sensitivity.R` | Optional one-sided domain refits, MCMC comparisons and Response Fig. 1 |
-| `Profile_likelihood.R` | Optional lambda/r likelihood profiles, with marker-specific variances profiled analytically |
-| `Check_results.R` | Archive integrity, C/R equivalence, data checks and reproduction comparisons |
+| `FigS3_parameter_pairs.R` | Fig. S3: log-parameter pairs colored by r percentile |
+| `FigS4_ETV_simulation.R` | Fig. S4: continued ETV treatment for one year |
+| `FigS5_parameter_distributions.R` | Fig. S5: seven kinetic-parameter marginal distributions |
+| `Figure_functions.R` | Shared plotting utilities and reproducible plot-data export |
+| `Model_equations.c` | Piecewise ODE propagation and derivatives |
+| `Model_functions.R` | Data preparation, domains, model interface, optimization and MCMC |
+| `Posterior_functions.R` | Parameter, trajectory, validation and manuscript summaries |
+| `Run_analysis.R` | Setup, checks, numerical reports, figures and re-estimation |
+| `Check_results.R` | Data, model, posterior, integrity and reproduction checks |
+| `Range_sensitivity.R` | Optional one-sided λ/r domain sensitivity |
+| `Prior_sensitivity.R` | Optional sensitivity to observation-variance priors |
 
-For one figure only:
+For an individual figure:
 
 ```sh
 Rscript codes/Fig1and2_fitting_validation.R
@@ -53,79 +63,11 @@ Rscript codes/Fig3_source_contributions.R
 Rscript codes/FigS1_experimental_data.R
 ```
 
-Combined Fig. 1/2 retain panel letters; separate panels omit them. PDF/SVG are vector exports, with SVG glyphs outlined by R's device. PNG exports are also supplied. The scripts read numerical tables, never the existing figures.
+Per-figure options are `--results PATH` (default `results/main`), `--plot-data PATH` (default `results/figure_data`), `--output PATH` (default `results/reproduced/figure`) and `--font FAMILY` (default Arial). The workflow driver's `--results` instead points to the parent containing `main/`. `--output PATH` selects a separate working directory; archived input folders are protected.
 
-Per-figure options: `--results PATH` (default `results/main`), `--plot-data PATH` (default `results/figure_data`), `--output PATH` (default `results/reproduced/figure`), and `--font FAMILY` (default Arial). The workflow driver's `--results` instead points to the parent containing `main/`.
+## Data and observation identity
 
-## Reproduce tables or re-estimate
-
-```sh
-# Recalculate reports from saved posterior draws, then compare tables/figures
-Rscript codes/Run_analysis.R summaries
-Rscript codes/Run_analysis.R figures --results results/reproduced/results
-Rscript codes/Run_analysis.R verify
-
-# Full re-estimation, numerical reports and figures
-Rscript codes/Run_analysis.R all
-```
-
-`verify` compares 10 main-analysis CSV tables, 17 plotting-input CSVs and 13 PNGs with the archive. Numerical tolerance is relative 1e-11 / absolute 1e-12. PNG identity depends on matching R/graphics versions and fonts. `--output PATH` selects a separate working directory; archived inputs are protected. Full re-estimation is much more expensive than redrawing figures, and is unnecessary to inspect the saved results.
-
-```sh
-Rscript codes/Run_analysis.R fit
-Rscript codes/Run_analysis.R mcmc --results results/reproduced/results --workers 4
-Rscript codes/Run_analysis.R --help
-```
-
-Four chains use 320,000 iterations each for the selected one-sided domain (λ reference-value multipliers 10⁻⁷–10³; r multipliers 10⁻³–10⁷). Half of each chain is warmup. `--iterations 2000 --output results/reproduced/smoke` is a software test only; it must not replace the converged analysis. Seeds and computational starts are fixed. Platform differences can affect optimization and Monte Carlo trajectories; the archived draws are the exact numerical reference. Windows uses serial execution when fork-based parallelism is unavailable; verification was performed on macOS.
-
-Dependencies are deSolve, readxl, coda, HDInterval, ragg and digest. PDF/SVG export needs Cairo-enabled R graphics. Model checks, estimation and numerical reports also need a C compiler for `R CMD SHLIB`; drawing saved tables does not. Versions are recorded in `results/verification/runtime_environment.txt`. Fonts and third-party runtimes are not redistributed.
-
-## Useful outputs and inputs
-
-`results/` contains 31 files in three folders. All support the adopted main analysis or manuscript/SI figures. Optional likelihood-profile outputs are generated on request and are not bundled with these archived results.
-
-| Folder | Files | Contents |
-| --- | ---: | --- |
-| `main/` | 11 | Saved main posterior and 10 numerical tables, listed below |
-| `figure_data/` | 17 | Paired draws, r color scale, seven-parameter marginal summary, and seven histogram/density pairs used by Figs. S3/S5 |
-| `verification/` | 3 | Integrity hashes, R environment and verification/provenance report |
-
-The 11 files in `results/main/` are:
-
-| File | Used for |
-| --- | --- |
-| `analysis.rds` | Adopted joint posterior, RSS fit and analysis data; source for all posterior summaries |
-| `Table1_parameter_summary.csv` | Table 1 and initial-value summaries for the figures |
-| `mcmc_diagnostics.csv` | Convergence checks of the saved main posterior |
-| `trajectory_credible_95.csv` | Figs. 1/2/S2: mean trajectories and credible intervals (medians also retained) |
-| `trajectory_predictive_95.csv` | Fig. S2: posterior predictive intervals |
-| `observed_vs_predicted.csv` | Figs. 1/2/S2: plotted observations, pointwise posterior mean predictions and observation-use flags |
-| `fit_validation_metrics.csv` | Fig. 2: agreement with posterior mean trajectories and predictive-interval coverage |
-| `Fig3_source_flux_and_fraction.csv` | Fig. 3: production fluxes and contribution summaries |
-| `ETV_one_year_trajectory.csv` | Fig. S4: continued ETV treatment; only the displayed scenario |
-| `parameter_correlations_log10.csv` | Full-posterior Pearson correlations cited in the main text with Fig. S3 |
-| `manuscript_summary.csv` | Reported half-lives, treatment contrasts, day-50 contribution, one-year extrapolation and observation counts; each row identifies its calculation basis |
-
-`figure_data/` is regenerated from the complete posterior by the `figures` stage. Fig. S3 displays 3,000 draws; Fig. S5 density estimates and numerical summaries use all retained draws. Other figures read directly from `main/` or `data/processed/`.
-
-- `data/treatment_schedules.csv`: experimental treatment times, shared by the model and Fig. 1.
-- `data/shared_observations.csv`: confirmed additional sharing map.
-- `data/estimation_starting_states.rds`: computational starts for reproducible estimation, not experimental observations or priors.
-
-## 日本語の実行案内
-
-`codes`はサブフォルダなしの14ファイルです。図は各FigのRファイルから個別に作成できます。共通処理、設定、解析、検証は用途別に集約しています。
-
-初回は `Rscript codes/Run_analysis.R setup`、全図の作成は `Rscript codes/Run_analysis.R figures` です。新しい出力先は `results/reproduced/` で、収録済みの結果は上書きしません。採用した事後サンプルは変更していません。`results`は本文・SIと再現性確認に必要な31ファイルだけです。補助解析・査読回答用の表は収録せず、λ/rのprofile likelihood確認は `Rscript codes/Run_analysis.R profile` で再計算できます。採用済みの推定値・事後分布は上書きしません。
-
-## Experimental data
-
-### Canonical inputs
-
-`data/raw/cccDNA (d0-d60).xlsx` and `data/raw/intracellular HBV DNA (d0-d60).xlsx` contain sheets `Condition 1` through `Condition 8`. `day` is time in days; `exp-1`, `exp-2` and `exp-3` are replicate measurements in copies/well. The `drug` column records treatment annotations. Blank measurement cells are omitted; no missing value is imputed.
-
-The sheets already use the model's condition numbering. The data preparation code reads them directly, without reassigning conditions. The authoritative cccDNA workbook resolves the earlier publicly distributed day 2–24 replicate discrepancy. Complete datasets formerly labelled Conditions 6 and 7 were reassigned to the matching schedules before creating these canonical files. The observation values themselves were not changed by this reassignment. Checks compare every sheet's drug annotations with `data/treatment_schedules.csv`.
+`data/raw/cccDNA (d0-d60).xlsx` and `data/raw/intracellular HBV DNA (d0-d60).xlsx` contain sheets `Condition 1` through `Condition 8`. Columns `day`, `exp-1`, `exp-2`, `exp-3` and `drug` give sampling days, replicate copies/well and treatment annotations. Blank measurements are omitted without imputation. These canonical workbooks already use the model's condition numbering; importing them does not reassign conditions.
 
 | Condition | Role | ETV start | Tet start |
 | --- | --- | --- | --- |
@@ -138,56 +80,33 @@ The sheets already use the model's condition numbering. The data preparation cod
 | 7 | Validation | Day 30 | Day 45 |
 | 8 | Validation | Day 45 | Day 30 |
 
-### Processed tables
+Wells were harvested at each sampling time; observations are not repeated measurements of the same well. Measurements obtained under common treatment histories are displayed in multiple conditions:
 
-`data/processed/replicates.csv` contains one row per displayed replicate. `data/processed/analysis_data.csv` contains arithmetic replicate means and the following columns:
-
-| Column | Meaning |
-| --- | --- |
-| `condition` | Model condition, 1–8 |
-| `marker` | `ccc`: cccDNA; `dna`: intracellular HBV DNA |
-| `time` | Days since the experimental time origin |
-| `value` | Arithmetic mean in copies/well |
-| `source` | Provenance label |
-| `shared_group` | Confirmed shared-measurement group |
-| `observation_id` | Shared group + marker + time; identity of the experimental observation |
-| `use_for_fit` | This row represents a unique observation in the fitting likelihood |
-| `use_for_validation` | This row represents a unique held-out observation |
-| `role` | Experimental condition's fitting/validation designation |
-
-`role` labels the condition; it does not override the two observation-use flags. Repeated displays remain available for plotting. Only the selected representative enters a quantitative fit or validation metric.
-
-### Shared measurements
-
-Wells were harvested at each sampling time; the measurements are not repeated longitudinal sampling of the same well. Some measurements obtained under common treatment histories were displayed in multiple conditions:
-
-- Days 2–24: Conditions 1/3/4/6/7/8 share untreated measurements; Conditions 2/5 share ETV-from-day-0 measurements.
+- Days 2–24: Conditions 1/3/4/6/7/8 share measurements, and Conditions 2/5 share measurements.
 - Day 30: Conditions 3/4 and, separately, 7/8 share both markers.
 - Days 32, 34, 36 and 39: Conditions 3/7 and 4/8 share both markers.
-- Day 42: the same pairs share intracellular HBV DNA measurements.
+- Day 42: Conditions 3/7 and 4/8 share intracellular HBV DNA measurements.
 
-The explicit additional mapping is in `data/shared_observations.csv`. Grouping follows confirmed provenance, not an automatic search for equal numbers. All three replicate values in each shared group are checked. The lowest-numbered condition supplies its representative; an observation used for fitting cannot also count as validation.
+The explicit map is in `data/shared_observations.csv`; identity follows confirmed provenance, not an automatic search for equal numbers. `data/processed/replicates.csv` contains displayed replicates. `analysis_data.csv` contains arithmetic triplicate means, `observation_id`, `use_for_fit` and `use_for_validation`; `shared_observation_audit.csv` lists repeated displays. Each distinct observation enters fitting or validation once. An observation used for fitting cannot also enter validation.
 
-The processed data contain 260 displayed means, 86 unique fitting means (43 per marker), and 68 unique validation means (35 cccDNA, 33 intracellular HBV DNA). `shared_observation_audit.csv` lists the repeated displays. All processed tables are regenerated by `codes/Model_functions.R`; `Rscript codes/Run_analysis.R check` verifies their agreement with the archived analysis.
+There are **260 displayed means**, **86 distinct fitting means** (43 per marker), and **68 distinct validation means** (35 cccDNA, 33 intracellular HBV DNA). `check` rebuilds the processed tables, verifies shared replicates and compares workbook treatment annotations with `data/treatment_schedules.csv`.
 
-## Model and statistical definitions
+`data/estimation_starting_states.rds` holds computational starting points, not experimental observations or priors.
 
-### Dynamics and schedules
+## Model and domains
 
-Let C(t) be cccDNA and D(t) intracellular HBV DNA, both in copies/well:
+C(t) and D(t) denote cccDNA and intracellular HBV DNA in copies/well:
 
-```
+```text
 dC/dt = f rho D - d C
 dD/dt = e(t) [s(t) + alpha C] - rho D
 s(t)  = lambda [1 - exp(-r t)] before Tet, and 0 after Tet
 e(t)  = 1 before ETV, and 1 - epsilon after ETV
 ```
 
-The states remain continuous at switches. ETV multiplies both HBV DNA production terms; Tet removes the integrated-DNA production term. Treatment days are fixed in `data/treatment_schedules.csv`. The C implementation propagates the piecewise linear model using matrix exponentials; an independent R/deSolve solution is used for verification. `expm1` avoids loss of precision when r t is small.
+States remain continuous at each switch. ETV multiplies both production terms; Tet removes the integrated-DNA term. Days 30 and 45 are fixed experimental conditions. The C implementation uses piecewise matrix exponentials; an independent R/deSolve solution checks its accuracy. `expm1` avoids cancellation when r t is small.
 
-### Parameters and domains
-
-Optimization and posterior inference use the same fixed bounds. Bounds are defined from prespecified reference values, not fitted estimates.
+Optimization and MCMC use the same fixed bounds, defined from prespecified reference values rather than recentered on fitted estimates.
 
 | Symbol | Code name | Unit | Reference value | Main domain |
 | --- | --- | --- | ---: | --- |
@@ -201,89 +120,91 @@ Optimization and posterior inference use the same fixed bounds. Bounds are defin
 | ρ | `rho` | day⁻¹ | 0.1 | 1e-4 to 100 |
 | r | `rr` | day⁻¹ | 1.4e-7 | 1.4e-10 to 1.4 |
 
-The domains for parameters other than λ and r start from 10⁻³–10³ times the reference values. Six-order-of-magnitude domains have precedent in quantitative biological modeling ([Raue et al., 2013](https://doi.org/10.1371/journal.pone.0074335)); this is a broad initial domain, not a general guarantee of sufficiency. D(0) is constrained to 0.001–100 copies/well to encode an assumed low intracellular HBV DNA level at Tet withdrawal. The cap is a modeling assumption, not a measured detection limit. The upper bounds of f and ε are 1 because they are proportions. The selected λ lower bound and r upper bound are each four additional orders beyond their baseline boundaries; the opposite bounds remain fixed.
+The baseline domains are 10⁻³–10³ times the reference values, with physical caps of 1 for f and ε and an assumed low initial DNA level of D(0) ≤100 copies/well. This D(0) cap is a modeling assumption, not a measured detection limit. The main domain lowers λ's baseline lower bound and raises r's baseline upper bound by four decades; their opposite bounds and all other domains remain fixed.
 
-The two observation standard deviations describe measurement variability; their variances have the priors described below.
+## Statistical model and MCMC
 
-### Estimation and posterior sampling
+Least-squares fitting minimizes natural-log RSS over the 86 distinct fitting means. For posterior sampling, marker m has the model
 
-Point estimates minimize the sum of squared natural-log residuals over the 86 unique fitting means. `fit_multistart()` uses eight starts in the fixed main-analysis domain. The saved computational start and random seed recover the adopted minimum RSS to numerical precision in the verified environment. This numerical search does not prove a global optimum.
-
-For marker m, the observation model is
-
-```
-log(observed arithmetic replicate mean) ~ Normal(log(model prediction), v_m).
+```text
+log(observed arithmetic replicate mean) ~ Normal(log(model prediction), v_m)
+v_m ~ inverse-Gamma(shape=2, scale=0.5), independently for each marker.
 ```
 
-Thus this is the log of the arithmetic mean, not the mean of replicate logs. Independent bounded log-uniform priors are used for the nine model parameters/initial values. Each observation variance v_m has an independent inverse-gamma prior with shape 2 and scale 0.5: its density is proportional to v_m^(-3) exp(-0.5/v_m).
+This is the log of the arithmetic replicate mean, not the mean of replicate logs. The nine parameters/initial values have independent log-uniform priors within the stated domains. For variance v, the inverse-gamma density is proportional to v⁻³ exp(−0.5/v). Observation variances are unknown and are inferred separately for cccDNA and intracellular HBV DNA.
 
-The Metropolis sampler integrates out the two variances analytically while updating the nine model parameters. It then draws each variance from its conditional inverse-gamma posterior for each retained parameter draw. Proposal coordinates include log(λr), log(r) and log(1−ε), with the required Jacobian. Ten percent of proposals sample log(r) uniformly over its feasible interval at fixed λr. Of the remaining proposals, 15% update a single coordinate and the rest use a multivariate Gaussian random walk. Covariance adaptation is restricted to warmup.
+The adaptive Metropolis sampler integrates out the two variances analytically while sampling model parameters. It then generates each variance conditionally on the corresponding retained parameter draw: IG(2+n_m/2, 0.5+RSS_m/2). The resulting parameter/variance draws have the joint posterior distribution. Columns `sigma_ccc` and `sigma_dna` store standard deviations, so their squares are the variance draws.
 
-The main analysis has four chains of 320,000 iterations, discarding the first half: 640,000 joint draws remain. Parameter summaries, correlations and diagnostics use all retained draws. Rank-normalized folded/split R-hat and coda spectral ESS are reported; the screening criteria are R-hat < 1.01 and ESS > 400. These checks do not establish model adequacy or identifiability.
+Proposal coordinates are log parameters, with log(λr), log(r) and log(1−ε) used to improve sampling. The epsilon-coordinate Jacobian is included. Ten percent of proposals update log(r) uniformly over its feasible interval at fixed λr; the remaining proposals mix single-coordinate and multivariate random walks. Covariance adaptation stops at the end of warmup.
 
-### Intervals and source contributions
+The main analysis uses four chains of **1,280,000 iterations**, discarding the first half of each: **2,560,000 retained joint draws**. Chain seeds are 2026121001–2026121004. Rank-normalized folded/split R-hat and coda spectral effective sample sizes are reported in `mcmc_diagnostics.csv`; screening criteria are R-hat <1.01 and ESS >400. Passing these checks is not evidence of model adequacy or identifiability.
 
-Table 1 reports arithmetic posterior means, matching the original manuscript. Reported half-lives are calculated as ln(2) divided by the posterior mean rate (d or ρ), not as the posterior mean of draw-specific half-lives. Conditional half-lives use the mean d within each r-quartile group. Fig. 3 source curves and Fig. S4 use arithmetic means of draw-specific predictions; Fig. 3 fraction bars and the reported day-50 fraction use the mean of draw-specific fractions. For heavily skewed parameters such as λ, the posterior mean can lie outside the equal-tailed 95% credible interval. These mean parameter values are not substituted jointly into the ODE to draw the curves. The median reference lines in the marginal-distribution diagnostic (Fig. S5) remain explicitly labeled as medians.
+## Summaries, figures and intervals
 
-Main trajectories use 2,000 joint posterior draws (seed = base seed + 32). Their pointwise 2.5th/50th/97.5th percentiles define the median and 95% credible interval. At time zero, the full retained initial-value samples determine the credible summaries. Posterior predictive intervals add normal error on the natural-log scale using the matching marker-specific variance draw. They describe a new replicate-mean observation, not an individual replicate or a simultaneous trajectory band.
+- **Table 1 and parameter-based statements:** posterior medians and equal-tailed 95% credible intervals from all retained draws. Half-lives are the medians of ln(2)/d and ln(2)/ρ computed for each draw.
+- **Figs. 1/2/3/S2/S4 center lines:** pointwise posterior means on the original scale, after propagating each joint draw through the model. Marginal median or mean parameters are not substituted together to draw a single trajectory.
+- **Trajectory bands:** pointwise 2.5th and 97.5th percentiles; no observation noise is added.
+- **Fig. S2 posterior predictive bands:** normal observation error is added on the natural-log scale using the marker-specific standard deviation from the same joint draw. These include uncertainty in the observation variances and target a new summary-level replicate-mean measurement, not an individual well.
+- **Fig. 3 contribution bars:** posterior mean ±1 posterior SD. Its production-flux bands are 95% credible intervals, as in the other trajectory figures.
 
-For Figs. 1/2/S2, each joint posterior sample is first propagated through the model. The center line is the arithmetic mean of those trajectories at each time point, on the original copies/well scale; the logarithm is applied only for display. It is not the trajectory obtained from mean parameter values. Interval bounds remain the 2.5th and 97.5th percentiles. At day 0, the mean and interval bounds use all retained initial-value draws.
+Figs. 1/2/3/S2 use the same 20,000 chain-balanced joint draws, with seed 20260930+32. Day-zero credible summaries use all retained initial-value draws. Fig. S4 uses 20,000 joint draws with seed 20260930+91. The displayed curves and numerical tables use these deterministic subsets; full-posterior parameter summaries use all 2,560,000 draws.
 
-Fig. 2b compares the observations with the same pointwise posterior mean trajectories as Fig. 2a, evaluated at the observation times. Pearson correlation, Lin concordance and RMSE are computed after log10 transformation, using only the 68 distinct validation observations. The residual sums in `fit_validation_metrics.csv` also refer to these mean trajectories; they are not the minimized optimization RSS stored in `analysis.rds`. Posterior predictive coverage uses the existing predictive intervals.
+Fig. 2b uses the same pointwise posterior mean predictions as Fig. 2a at observation times. Pearson correlation, Lin concordance and RMSE are calculated on the log10 scale using the 68 distinct validation observations. RSS values in the validation table describe these mean predictions; the minimized fitting RSS is stored separately as `fit$rss` in `analysis.rds`.
 
-Under untreated Condition 1, the instantaneous production fluxes are
+Under untreated Condition 1, Fig. 3 uses
 
-```
+```text
 integrated source = lambda [1 - exp(-r t)]
 cccDNA source     = alpha C(t)
 cccDNA fraction   = alpha C(t) / {alpha C(t) + lambda [1 - exp(-r t)]}.
 ```
 
-Every draw uses its own α and corresponding C(t); α is constant over time within that draw. Fig. 3 uses the same 2,000 joint draws as the main trajectory figures. Flux curves show posterior means and 95% credible intervals, without observation noise. Fraction bars show the posterior mean ±1 posterior SD. The fraction is a production-source contribution, not a nuclear recycling probability.
+Each draw uses its own alpha, constant through time within that draw. The fraction concerns instantaneous production, not the nuclear recycling probability f. The mean fraction is the mean of the draw-specific fractions, not the ratio of mean fluxes.
 
-One-year treatment extrapolations use 1,000 joint draws (base seed + 91). One year after day-30 initiation is model day 395. Extrapolation assumes the fitted model and culture conditions continue to hold; it is not an independently validated long-term experimental result.
+Fig. S4 preserves untreated dynamics before ETV initiation on day 30. One year of treatment ends at model day 395. It assumes unchanged model parameters and culture conditions and has not been validated beyond the observation period.
 
-### Posterior dependence
+Fig. S3 shows 3,000 reproducibly sampled joint draws colored by the posterior percentile of r. Numerical correlations use all retained draws after log10 transformation. Fig. S5 shows seven kinetic parameters; densities and quantiles use all retained draws, including the 0.89% of λ and r draws outside their displayed ranges. Distribution reference lines are medians.
 
-The numerical correlation table uses Pearson correlations after log₁₀ transformation, calculated from all retained draws. Fig. S3 displays 3,000 sampled joint draws (seed 20261027), colored by r's percentile in the complete posterior. Its plotting subset does not define the numerical summaries. Overlap and weak linear correlation do not demonstrate statistical independence.
+## Re-estimation and optional sensitivity analyses
 
-### Optional likelihood-profile check
+Reproducing figures does not require new MCMC. To repeat estimation:
 
 ```sh
-Rscript codes/Run_analysis.R profile
-# Optional separate destination
-Rscript codes/Run_analysis.R profile --output results/reproduced/profile_check
+Rscript codes/Run_analysis.R fit
+Rscript codes/Run_analysis.R mcmc --results results/reproduced/results --workers 4
+# Or run fitting, MCMC, reports and figures in sequence:
+Rscript codes/Run_analysis.R all
 ```
 
-`codes/Profile_likelihood.R` profiles λ and r under the main analysis's normal observation model on the natural-log scale of the 86 distinct replicate means. The two marker-specific variances are maximized analytically at RSS_m/n_m; the objective, up to an additive constant, is sum_m n_m log(RSS_m/n_m). This is a likelihood diagnostic without priors, not the posterior density or the unweighted RSS objective used for the adopted point fit.
-
-For each fixed λ or r, the other eight model parameters/initial conditions are reoptimized within the unchanged main-analysis bounds. Eight starts locate the likelihood optimum; each profile point uses multiple starts, including a continuation start and a compensatory λr start. Historical RSS-profile solutions embedded in the saved object supply optional starting values only. Every reported likelihood is recalculated. The complete parameter domain is covered by a grid with additional points near the optimum. The fixed seed is 20261125.
-
-Four CSV files are written to `<output>/profile_likelihood/`: `likelihood_fit_starts.csv`, `profile_likelihood_rr.csv`, `profile_likelihood_lambda.csv` and `summary.csv`. The point tables contain nuisance estimates, marker-specific RSS values, likelihood-ratio differences and convergence codes. If a converged solution is within 1e-7 deviance units of the numerical minimum across starts, it is selected; `minimum_start_convergence` preserves the status of the absolute-minimum start.
-
-The diagnostic reports whether the profile crosses the approximate 95% chi-square cutoff (one degree of freedom; 3.84146) on either side of the numerical optimum. This is a finite-grid, numerical check conditional on the fixed bounds; it does not prove structural identifiability or domain-independent precision. Inspect optimizer status before interpreting a run. The diagnostic never overwrites the adopted RSS fit, posterior, numerical summaries or figures. It is optional and is not part of `all`.
-
-### Optional search-domain sensitivity
+The eight-start optimizer and MCMC use fixed seeds and computational starts. A new fit takes precedence when supplied through `--results`; otherwise the saved fit is used. Exact Monte Carlo reproduction requires the saved fit, starting points and compatible R/compiler environment. Optimization/platform differences can change regenerated draws; the archived posterior is the numerical reference. `--iterations 2000` is a software smoke test only. On Windows, execution is serial where fork-based parallelism is unavailable.
 
 ```sh
-# Recreate Response Fig. 1 from the compact archived numerical table
+# Draw the domain-sensitivity figure from the compact archived table:
 Rscript codes/Range_sensitivity.R figures
-# Repeat the complete 6-by-6 refit grid and four-chain posterior comparisons
+# Repeat the 6-by-6 domain-refit grid and diagonal MCMC comparisons:
 Rscript codes/Range_sensitivity.R all
+# Repeat the observation-variance prior sensitivity:
+Rscript codes/Prior_sensitivity.R all
 ```
 
-Only the λ lower bound and r upper bound are relaxed, in one-decade steps 0 through 5. Opposite bounds, other parameter domains, the 86 unique fitting observations and the inference method remain fixed. The minimum natural-log RSS decreases from 77.3003 to 65.7883 and reaches a plateau at step 3. Posterior inspection motivates step 4: at step 3, r's 97.5th percentile (0.1372) remains close to its upper bound (0.14). The same-data cccDNA half-lives, calculated as ln(2) divided by the posterior mean degradation rate, are 5.46, 5.11 and 5.09 days at steps 0, 3 and 4. These are aligned domain comparisons, not a comparison with the historical manuscript estimate.
+Domain sensitivity changes λ's lower bound and r's upper bound independently in one-decade steps 0–5. Its posterior comparisons use IG(2,0.5), 320,000 iterations per chain for alternative domains, and the saved 1,280,000-iteration main analysis at step 4. The compact `range_sensitivity.csv` stores the grid and posterior summaries. Optional response figures and auxiliary chain files are generated separately and are not bundled with the main/SI artwork.
 
-`results/figure_data/range_sensitivity.csv` contains the RSS grid and posterior summaries. The optional script writes refits, chain draws, diagnostics and PDF/SVG/PNG response figures to a separate output folder. Cached refits and posterior files are reused. Panel b displays posterior means and 95% credible intervals at steps 0, 3 and 4; the retained step-5 calculations remain available as supporting sensitivity checks. Other parameters and source-contribution estimates are not assumed invariant. Main/SI figure files remain under `figure/`; response artwork is generated on demand.
+Prior sensitivity compares IG(2,0.5) with IG(2,0.05), IG(2,5) and IG(1,0.5), holding data, parameter domains and model equations fixed. The baseline posterior is reused. Alternative chains use the seeds and iteration counts embedded in `Prior_sensitivity.R`. It reports parameter summaries, convergence diagnostics and the Fig. 3 day-50 fraction from all retained joint draws. It does not overwrite the adopted analysis.
 
-### Result objects and reproducibility
+## Files and requirements
 
-`results/main/analysis.rds` contains the adopted `fit`, `data` and `mcmc` objects. `mcmc$chains` contains four matrices on the natural parameter scale, with nine model columns and `sigma_ccc`, `sigma_dna`. `fit$par` and parameter bounds are on the natural-log scale. `fit$rss` is the natural-log RSS. Initial states for exact computational reproduction are stored separately in `data/estimation_starting_states.rds`.
+`results/main/` contains the adopted `analysis.rds` and ten CSV tables: Table 1, MCMC diagnostics, credible trajectories, predictive intervals, observations/predictions, validation metrics, source contributions, one-year ETV trajectories, log-parameter correlations and manuscript summary values. The object includes the RSS fit, processed data, four posterior chains and analysis settings. Bounds and fitted parameter coordinates are natural logarithms; chain parameters and standard deviations are on their original scales.
 
-The archived posterior was regenerated in the selected domain. Each chain uses seed 2026120900 + chain number, making the saved 640,000 retained draws exactly reproducible with the archived RSS fit and starting states. Separate auxiliary-analysis posterior files are omitted; one compact range-sensitivity summary table is retained for figure reproduction. A new `fit` run writes `results/reproduced/results/main/fit.rds`; `mcmc` uses this new fit when supplied through `--results`, or the fit inside the saved `analysis.rds` otherwise. `all` runs only the main analysis. The optional `profile` stage is separate; `all` does not generate profile diagnostics, alternative-domain MCMC or five-year threshold analyses.
+`results/figure_data/` contains the pair-plot subset, r color scale, marginal distribution inputs and compact domain-sensitivity table. `results/verification/` contains integrity hashes, runtime versions and the verification report. Raw and processed data are both supplied so the observation accounting can be checked independently. Word manuscripts, reviewer correspondence and historical exploratory outputs are not included.
 
-## Source and release
+R packages: deSolve, readxl, coda, HDInterval, ragg and digest. Model checks/estimation need a C compiler for `R CMD SHLIB`. Drawing saved tables does not require compilation. PDF/SVG export uses Cairo-enabled R; Arial is needed for identical typography. Runtime versions are recorded in `results/verification/runtime_environment.txt`; fonts and third-party runtimes are not redistributed.
 
-Original project: [Taiyo-Oura/cccDNA](https://github.com/Taiyo-Oura/cccDNA). The MIT licence is retained in `LICENSE`. Software release `v1.0.0` uses posterior means in Table 1 and for model trajectory summaries. Reported half-lives are calculated from the mean rates as in the original manuscript. The selected parameter domains, data, model equations, treatment schedules and interval definitions are documented above. Use the tagged release or its Zenodo archive to retrieve this exact version. `CITATION.cff` records the confirmed author order, version and archive DOI.
+## 日本語の実行案内
 
-Verification records are in `results/verification/`; `SHA256SUMS.txt` checks archive integrity. Historical strings inside saved result objects are provenance metadata and are not executable path dependencies.
+`codes/`はサブフォルダなしで、各図のRコードと共通処理を収録しています。最初に`setup`、次に`check`、図を作る場合は`figures`を実行してください。採用した事後サンプルを収録しているため、図を見るための再推定は不要です。`summaries`は数値表の再計算、`verify`は収録結果との照合です。出力先は`results/reproduced/`で、収録済み結果は上書きしません。
+
+パラメータと半減期は中央値、動態の線は事後平均、Fig. 3の寄与率は平均±SDです。観測分散は2マーカー別の未知量として推定し、事後予測には同時事後分布の分散を使います。任意の範囲・事前分布感度分析は別の出力先に保存されます。
+
+## Citation and licence
+
+The author order is recorded in `CITATION.cff`. Please cite the version used for your analysis. This is the official v1.0.0 release of the final manuscript analysis. Earlier development snapshots are not the official numerical reference. The MIT licence is retained in `LICENSE`.

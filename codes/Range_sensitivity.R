@@ -1,21 +1,25 @@
 #!/usr/bin/env Rscript
 # Optional one-sided bound sensitivity and response figure reproduction.
 # Rscript codes/Range_sensitivity.R figures [output-directory]
+# Rscript codes/Range_sensitivity.R posterior [existing-grid-directory] [iterations]
 # Rscript codes/Range_sensitivity.R all [output-directory] [iterations]
-# "figures" uses archived summaries. "all" repeats all 36 refits and MCMC.
+# "figures" uses archived summaries. "posterior" fills missing MCMC runs
+# from a saved RSS_grid_fits.rds. "all" repeats all 36 refits and MCMC.
 # Main publication results are never overwritten.
 script<-normalizePath(sub('^--file=','',grep('^--file=',commandArgs(),value=TRUE)[1]))
 archive<-normalizePath(file.path(dirname(script),'..'));setwd(archive)
 args<-commandArgs(trailingOnly=TRUE);stage<-if(length(args))args[1] else 'figures'
-stopifnot(stage %in% c('figures','all'))
-out<-if(length(args)>1)args[2] else 'results/reproduced/range_sensitivity'
+stopifnot(stage %in% c('figures','posterior','all'))
+out<-if(length(args)>1)args[2] else 'results/range_sensitivity'
 dir.create(out,recursive=TRUE,showWarnings=FALSE);out<-normalizePath(out)
 protected<-vapply(c('codes','data','figure','results/main','results/figure_data','results/verification'),function(p)
  identical(out,file.path(archive,p))||startsWith(out,paste0(file.path(archive,p),'/')),logical(1))
 stopifnot(out!=archive,out!=file.path(archive,'results'),!any(protected))
 work<-out;niter<-if(length(args)>2)as.integer(args[3]) else 320000L;stopifnot(niter>=2000L)
 source('codes/Model_functions.R')
-if(stage=='all') {
+Sys.setenv(XDG_CACHE_HOME=file.path(tempdir(),'font-cache'))
+dir.create(Sys.getenv('XDG_CACHE_HOME'),recursive=TRUE,showWarnings=FALSE)
+if(stage %in% c('posterior','all')) {
 build <- file.path(work, 'build')
 dir.create(build, recursive=TRUE, showWarnings=FALSE)
 file.copy('codes/Model_equations.c', file.path(build, 'final.c'), overwrite=TRUE)
@@ -24,6 +28,8 @@ stopifnot(system2(file.path(R.home('bin'), 'R'), c('CMD','SHLIB','final.c'),
                   stdout='compile.log', stderr='compile.log') == 0)
 dyn.load(normalizePath(paste0('final', .Platform$dynlib.ext)))
 setwd(archive)
+}
+if(stage=='all') {
 obj <- readRDS('results/main/analysis.rds')
 adopted <- obj$fit
 archived_data <- obj$data
@@ -165,15 +171,34 @@ write.csv(do.call(rbind,domains),file.path(out,'parameter_domains.csv'),row.name
 write.csv(do.call(rbind,audits),file.path(out,'optimization_starts.csv'),row.names=FALSE)
 write.csv(do.call(rbind,checks),file.path(out,'solver_verification.csv'),row.names=FALSE)
 saveRDS(list(fits=fits,data=inp$data,adopted=adopted,session=sessionInfo()),file.path(out,'RSS_grid_fits.rds'))
+}
 
+if(stage %in% c('posterior','all')) {
 x<-readRDS(file.path(out,'RSS_grid_fits.rds'))
+stopifnot(identical(x$data, readRDS('results/main/analysis.rds')$data))
+tab<-read.csv(file.path(out,'RSS_grid.csv'))
 dat<-subset(x$data,use_for_fit);objective<-make_objective(dat)
 initialization<-readRDS('data/estimation_starting_states.rds')
-domains <- c(0L, 3L, 4L, 5L)
+domains <- 0:5
 for(k in domains) {
   id<-paste(k,k,sep='_');folder<-file.path(out,paste0('posterior_',id));dir.create(folder,showWarnings=FALSE)
   target<-file.path(folder,paste0('analysis_',niter,'.rds'))
-  if(file.exists(target)) next
+  f<-x$fits[[id]];fit<-f$best;fit$bounds<-f$bounds;b<-f$bounds
+  stopifnot(abs(objective(fit$par)-fit$rss)<1e-5)
+  prior <- c(shape=2,scale=.5)
+  if(file.exists(target)) {
+    cached <- readRDS(target)
+    stopifnot(identical(cached$mcmc$prior,prior),is.null(cached$mcmc$fixed_variance),
+      identical(cached$fit$bounds,b),identical(cached$data,x$data),
+      all(mcmc_diagnostics(cached$mcmc)$convergence_screen_pass))
+    next
+  }
+  if(k == 4L) {
+    main <- readRDS("results/main/analysis.rds")
+    stopifnot(identical(main$mcmc$prior,prior),identical(main$fit$bounds,b),identical(main$data,x$data))
+    saveRDS(main,target)
+    next
+  }
   f<-x$fits[[id]];fit<-f$best;fit$bounds<-f$bounds;b<-f$bounds
   starts<-lapply(initialization$posterior_starts,function(s)pmin(pmax(s,b$lower+1e-6),b$upper-1e-6))
   starts[[1]]<-pmin(pmax(fit$par,b$lower+1e-6),b$upper-1e-6)
@@ -183,7 +208,8 @@ for(k in domains) {
     log<-file.path(folder,paste0('chain_',ch,'_',niter,'.log'))
     con<-file(log,'wt');sink(con,type='message');on.exit({sink(type='message');close(con)})
     run_mcmc(objective,dat,b,fit$par,niter,floor(niter/2),nchains=1,
-      initial_states=list(starts[[ch]]),global_r_probability=.1)
+      initial_states=list(starts[[ch]]),global_r_probability=.1,
+      variance_prior=prior)
   }
   message('Starting domain ',id,': four chains, ',niter,' iterations each')
   cs<-parallel::mclapply(1:4,one,mc.cores=if(.Platform$OS.type == "windows") 1L else 4L,mc.set.seed=FALSE)
@@ -193,9 +219,11 @@ for(k in domains) {
   m$initial_states<-lapply(cs,function(y)y$initial_states[[1]])
   diag<-mcmc_diagnostics(m)
   saveRDS(list(fit=fit,data=x$data,mcmc=m,settings=list(lambda_lower_decades=k,r_upper_decades=k,
-    iterations=niter,exploratory=TRUE)),target)
+    iterations=niter,variance_prior=prior,exploratory=TRUE)),target)
   write.csv(diag,file.path(folder,paste0('diagnostics_',niter,'.csv')),row.names=FALSE)
   message('Completed ',id,': max Rhat=',max(diag$rank_split_Rhat),'; min ESS=',min(diag$ESS_coda))
+  if (!all(diag$convergence_screen_pass))
+    stop('Posterior fails the convergence screen; extend or diagnose the chains: ',id)
 }
 summaries<-diagnostics<-list()
 for(k in domains) {
@@ -226,11 +254,20 @@ write.csv(do.call(rbind,diagnostics),file.path(out,'posterior_diagnostics.csv'),
  q<-do.call(rbind,summaries)
  range_table<-rbind(rss_rows,data.frame(type='posterior',domain=q$domain,parameter=q$quantity,lower=q$lower,median=q$median,upper=q$upper,mean=q$mean,RSS=NA_real_))
  write.csv(range_table,file.path(out,'range_sensitivity.csv'),row.names=FALSE)
-} else range_table<-read.csv('results/figure_data/range_sensitivity.csv')
-# Panel a follows the diagonal of the full grid. Panel b shows k=0,3,4.
+} else {
+ cached<-'results/figure_data/range_sensitivity.csv'
+ range_table<-read.csv(cached)
+}
+# Panel a follows the diagonal of the full grid. Panel b shows all nine
+# parameters at every step k=0,...,5. Lambda and r span many orders of
+# magnitude, so their vertical axes are logarithmic. Other axes are linear.
 rss<-subset(range_table,type=='RSS');dec<-do.call(rbind,strsplit(rss$domain,'_',fixed=TRUE))
 i<-as.integer(dec[,1]);j<-as.integer(dec[,2]);z<-rss[i==j,];z$k<-i[i==j];z<-z[order(z$k),]
-pars<-c('x0','y0','dx','epsilon','f','alpha','rho');labs<-expression(C(0),D(0),d,epsilon,f,alpha,rho)
+pars<-c('x0','y0','dx','epsilon','lambda','f','alpha','rho','rr')
+labs<-expression(C(0),D(0),d,epsilon,lambda,f,alpha,rho,r)
+posterior_steps<-0:5
+posterior_domains<-paste(posterior_steps,posterior_steps,sep='_')
+posterior_colors<-ifelse(posterior_steps==4L,'#3366CC','black')
 plot_rss<-function(){
  par(mar=c(3.2,4.4,1.2,1),mgp=c(2.1,.55,0),las=1,bty='l')
  plot(z$k,z$RSS,type='b',pch=16,lwd=1.2,cex=.8,xlim=c(-.1,5.1),ylim=c(64,80),xaxt='n',xlab='Additional one-sided expansion (orders of magnitude)',ylab='Minimum RSS')
@@ -239,16 +276,31 @@ plot_rss<-function(){
  mtext('a',side=3,adj=-.10,line=.05,font=2,cex=1.3)
 }
 plot_all<-function(){
- layout(rbind(c(1,1,1),c(2,3,4),c(5,6,7),c(8,0,0)),heights=c(.95,1,1,1));par(family='Arial',cex=.9,oma=c(1,.4,.4,.2));plot_rss()
+ layout(rbind(c(1,1,1),c(2,3,4),c(5,6,7),c(8,9,10)),heights=c(.95,1,1,1))
+ par(family='Arial',cex=.9,oma=c(2.7,.4,.4,.2));plot_rss()
  for(ii in seq_along(pars)){
-  q<-subset(range_table,type=='posterior' & parameter==pars[ii] & domain %in% c('0_0','3_3','4_4'))
-  q<-q[match(c('0_0','3_3','4_4'),q$domain),];stopifnot(nrow(q)==3,all(is.finite(q$mean)))
-  par(mar=c(3.5,4.4,2.1,1),mgp=c(2.7,.6,0),las=1,bty='l');yr<-range(q$lower,q$upper);pad<-diff(yr)*.08
-  plot(1:3,q$mean,type='n',xlim=c(.65,3.35),ylim=yr+c(-pad,pad),xaxt='n',xlab='Added decades',ylab='',main=labs[[ii]])
-  axis(1,at=1:3,labels=c('0','3','4'));segments(1:3,q$lower,1:3,q$upper,col=c('black','black','#3366CC'),lwd=.8)
-  points(1:3,q$mean,pch=16,col=c('black','black','#3366CC'),cex=.7)
+  q<-subset(range_table,type=='posterior' & parameter==pars[ii] & domain %in% posterior_domains)
+  q<-q[match(posterior_domains,q$domain),]
+  stopifnot(nrow(q)==length(posterior_steps),all(is.finite(q$median)),all(q$lower>0),
+            all(q$lower<=q$median),all(q$median<=q$upper))
+  is_log<-pars[ii] %in% c('lambda','rr')
+  yr<-range(q$lower,q$upper)
+  if(is_log){ly<-log10(yr);pad<-diff(ly)*.08;yr<-10^(ly+c(-pad,pad))}
+  else {pad<-diff(yr)*.08;yr<-yr+c(-pad,pad)}
+  par(mar=c(2.4,4.4,2.1,1),mgp=c(2.7,.6,0),las=1,bty='l')
+  plot(posterior_steps,q$median,type='n',xlim=c(-.35,5.35),ylim=yr,
+       log=if(is_log)'y' else '',xaxt='n',yaxt=if(is_log)'n' else 's',
+       xlab='',ylab='',main=labs[[ii]])
+  axis(1,at=0:5)
+  if(is_log){
+   powers<-pretty(log10(yr),n=4);powers<-powers[10^powers>=yr[1] & 10^powers<=yr[2]]
+   axis(2,at=10^powers,labels=as.expression(lapply(powers,function(v)bquote(10^.(v)))))
+  }
+  segments(posterior_steps,q$lower,posterior_steps,q$upper,col=posterior_colors,lwd=.8)
+  points(posterior_steps,q$median,pch=16,col=posterior_colors,cex=.7)
   if(ii==1)mtext('b',side=3,adj=-.23,line=.5,font=2,cex=1.3)
  }
+ mtext('Additional one-sided expansion (orders of magnitude)',side=1,outer=TRUE,line=1.0,cex=.9)
 }
 for(name in c('Response_Fig1','Response_Fig1a')){
  size<-if(name=='Response_Fig1')c(8.4,9.6) else c(6.6,4.2);fun<-if(name=='Response_Fig1')plot_all else plot_rss

@@ -20,7 +20,9 @@ source_colors <- c("integrated source" = "#FF8C00", "cccDNA source" = "#008000")
 annotations <- data.frame(
   quantity = c("integrated source", "cccDNA source", "cccDNA fraction"),
   label = c("integrated HBV DNA-derived production", "cccDNA-derived production", "relative contribution of cccDNA"),
-  baseline = c(90, 490, 730), target_day = c(15, 24, 19),
+  # Keep the original typography and leader geometry. Raise only the fraction
+  # label when the recomputed error bars would cross its text.
+  baseline = c(90, 490, min(730, Y(100 * max(bars$upper_sd)) - 35)), target_day = c(15, 24, 19),
   color = c("#FF8C00", "#008000", "black"), slope_sign = c(-1, 1, -1)
 )
 

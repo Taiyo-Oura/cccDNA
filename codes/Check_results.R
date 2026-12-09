@@ -94,8 +94,11 @@ check_data_results <- function() {
     }
   }
   stopifnot(
+    is.null(a$mcmc$fixed_variance),
+    identical(unname(a$mcmc$prior), c(2, .5)),
+    all(vapply(a$mcmc$chains, function(x) identical(colnames(x), c(parameter_names, "sigma_ccc", "sigma_dna")), logical(1))),
     length(a$mcmc$chains) == 4,
-    all(vapply(a$mcmc$chains, nrow, integer(1)) == 160000L),
+    all(vapply(a$mcmc$chains, nrow, integer(1)) == 640000L),
     a$mcmc$global_r_probability == .1,
     isTRUE(all.equal(range_bounds(), a$fit$bounds))
   )

@@ -1,4 +1,6 @@
 results/reproduced/
+results/range_sensitivity/
+results/prior_sensitivity/
 .Rhistory
 .RData
 .Rproj.user/
